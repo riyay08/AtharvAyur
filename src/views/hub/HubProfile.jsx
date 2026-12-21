@@ -118,7 +118,7 @@ export function HubProfile({ userId, onRestartOnboarding }) {
         <div className="flex items-center justify-between gap-3 border-t border-white/6 pt-4">
           <div className="min-w-0">
             <p className="text-sm text-[var(--ivory)]/85">Dosha assessment</p>
-            <p className="text-xs text-[var(--ivory)]/45 mt-0.5">Retake the 35-question quiz to refresh your prakriti.</p>
+            <p className="text-xs text-[var(--ivory)]/45 mt-0.5">Retake the 35-question quiz to update your profile.</p>
           </div>
           <button
             type="button"
