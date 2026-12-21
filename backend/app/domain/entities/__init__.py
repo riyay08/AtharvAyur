@@ -1,7 +1,11 @@
 """Domain entities (pure data + behavior, no infrastructure)."""
 
 from app.domain.entities.chat_turn import ChatMessage
-from app.domain.entities.conversation import Conversation, ConversationStatus
+from app.domain.entities.conversation import (
+    Conversation,
+    ConversationOverview,
+    ConversationStatus,
+)
 from app.domain.entities.daily_check_in import (
     DailyCheckIn,
     Digestion,
@@ -21,6 +25,7 @@ from app.domain.entities.weekly_plan import WeeklyPlan
 __all__ = [
     "ChatMessage",
     "Conversation",
+    "ConversationOverview",
     "ConversationStatus",
     "DailyCheckIn",
     "DailyEnvironmentTip",

@@ -186,6 +186,13 @@ _SESSION_SUMMARY_SYSTEM = (
     "on next time. Never state a diagnosis. Never invent details not present in the transcript."
 )
 
+_CONVERSATION_TITLE_SYSTEM = (
+    "Write a short title for the following health/wellness chat, to label it in a sidebar. "
+    "3 to 6 words, Title Case, plain text only: no quotes, no markdown, no trailing punctuation, "
+    "no emoji, no preamble. Describe what the conversation is about (e.g. 'Better Sleep Routine', "
+    "'Managing Afternoon Acidity'). Never state a diagnosis. Reply with the title and nothing else."
+)
+
 _LONG_TERM_FACTS_SYSTEM = (
     "You extract Long-Term Memory facts from a health/wellness conversation transcript. A fact is a "
     "durable, declarative statement about the user that would remain true and useful in future, "
@@ -395,6 +402,10 @@ class GeminiLLMGateway:
     def generate_session_summary(self, *, transcript: str) -> str:
         user_content = f"Conversation transcript:\n{transcript}"
         return self._generate_text(system=_SESSION_SUMMARY_SYSTEM, user_text=user_content)
+
+    def generate_conversation_title(self, *, transcript: str) -> str:
+        user_content = f"Conversation transcript:\n{transcript}"
+        return self._generate_text(system=_CONVERSATION_TITLE_SYSTEM, user_text=user_content)
 
     def extract_long_term_facts(self, *, transcript: str) -> tuple[str, ...]:
         user_content = f"Conversation transcript:\n{transcript}"

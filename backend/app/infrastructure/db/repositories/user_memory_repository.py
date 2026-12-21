@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domain.entities import UserMemory as UserMemoryEntity
@@ -69,3 +69,11 @@ class SqlAlchemyUserMemoryRepository:
         )
         result = await self._s.execute(stmt)
         return [_to_entity(r) for r in result.scalars().all()]
+
+    async def delete_by_source(self, *, user_id: uuid.UUID, source: str) -> None:
+        await self._s.execute(
+            delete(UserMemoryORM).where(
+                UserMemoryORM.user_id == user_id, UserMemoryORM.source == source
+            )
+        )
+        await self._s.flush()

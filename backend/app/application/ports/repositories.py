@@ -13,6 +13,7 @@ from typing import Protocol, Sequence
 from app.domain.entities import (
     ChatMessage,
     Conversation,
+    ConversationOverview,
     DailyCheckIn,
     DailyEnvironmentTip,
     HealthProfile,
@@ -115,6 +116,22 @@ class ConversationRepository(Protocol):
     async def add(self, conversation: Conversation) -> Conversation: ...
     async def get_by_id(self, conversation_id: uuid.UUID) -> Conversation | None: ...
     async def update(self, conversation: Conversation) -> Conversation: ...
+    async def delete(self, conversation_id: uuid.UUID) -> None:
+        """Permanently remove the conversation *and its messages* (`chat_history.conversation_id`
+        is ON DELETE SET NULL, so the rows would otherwise linger and keep feeding memory)."""
+        ...
+    async def set_title_if_unset(self, conversation_id: uuid.UUID, title: str) -> bool:
+        """Atomically set `title` only if the conversation has none. Never touches `status`,
+        so background workers can't clobber a conversation the user has since resumed."""
+        ...
+    async def list_overviews_for_user(
+        self, user_id: uuid.UUID, limit: int = 50
+    ) -> list[ConversationOverview]:
+        """The user's conversations that have at least one message, most recently active first."""
+        ...
+    async def list_messages(self, conversation_id: uuid.UUID) -> list[ChatMessage]:
+        """Transcript in chronological order (user message before its reply). No embeddings."""
+        ...
 
 
 class SessionSummaryRepository(Protocol):
@@ -127,6 +144,9 @@ class SessionSummaryRepository(Protocol):
     async def list_recent_for_user(
         self, user_id: uuid.UUID, limit: int = 3
     ) -> list[SessionSummary]: ...
+    async def delete_for_conversation(self, conversation_id: uuid.UUID) -> None:
+        """Drop prior recaps so a resumed-then-re-ended conversation is summarized once, not twice."""
+        ...
 
 
 class UserMemoryRepository(Protocol):
@@ -151,3 +171,8 @@ class UserMemoryRepository(Protocol):
         query_embedding: list[float],
         limit: int = 3,
     ) -> list[UserMemory]: ...
+
+    async def delete_by_source(self, *, user_id: uuid.UUID, source: str) -> None:
+        """Remove facts previously extracted from one source (e.g. `session:<id>`) so a
+        re-summarized conversation replaces its facts instead of duplicating them."""
+        ...

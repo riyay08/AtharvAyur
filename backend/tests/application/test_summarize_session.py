@@ -81,7 +81,9 @@ async def test_full_conversation_triggers_summary_and_title_update() -> None:
 
     updated_conversation = await conversations.get_by_id(conv.id)
     assert updated_conversation is not None
-    assert updated_conversation.status == ConversationStatus.ENDED
+    # Status belongs to `EndConversation`; the Janitor must not touch it (the user may have
+    # resumed the chat while it ran).
+    assert updated_conversation.status == ConversationStatus.ACTIVE
     assert updated_conversation.title == "The user reported sluggishness and disrupted sleep"
 
     assert "generate_session_summary" in llm.calls
@@ -211,7 +213,7 @@ async def test_fact_extraction_failure_does_not_break_summary_persistence() -> N
     assert user_memories.facts == []
     updated_conversation = await conversations.get_by_id(conv.id)
     assert updated_conversation is not None
-    assert updated_conversation.status == ConversationStatus.ENDED
+    assert updated_conversation.status == ConversationStatus.ACTIVE
 
 
 @pytest.mark.asyncio
@@ -225,3 +227,66 @@ async def test_no_messages_means_facts_are_never_attempted() -> None:
 
     assert result is None
     assert "extract_long_term_facts" not in llm.calls
+
+
+@pytest.mark.asyncio
+async def test_resummarizing_a_resumed_conversation_replaces_summary_and_facts() -> None:
+    user_id = uuid.uuid4()
+    conv, chat_repo = _seed_conversation_with_messages(user_id)
+    conversations = FakeConversationRepository([conv])
+    summaries = FakeSessionSummaryRepository()
+    memories = FakeUserMemoryRepository()
+    llm = FakeLLMGateway(
+        session_summary="First recap. Second sentence. Third sentence.",
+        long_term_facts=("User prefers mornings for exercise",),
+    )
+    uc = _make_use_case(
+        chat_repo=chat_repo, conversations=conversations, summaries=summaries,
+        user_memories=memories, llm=llm,
+    )
+
+    await uc.execute(conv.id)
+    llm._session_summary = "Updated recap. Covers the resumed chat. Follow up soon."
+    llm._long_term_facts = ("User prefers evening walks",)
+    await uc.execute(conv.id)
+
+    stored = await summaries.list_for_conversation(conv.id)
+    assert [s.summary_text for s in stored] == ["Updated recap. Covers the resumed chat. Follow up soon."]
+    assert [f.fact_text for f in memories.facts] == ["User prefers evening walks"]
+
+
+@pytest.mark.asyncio
+async def test_ai_title_is_not_overwritten_by_summary_fallback() -> None:
+    user_id = uuid.uuid4()
+    conv, chat_repo = _seed_conversation_with_messages(user_id)
+    conv.title = "Better Sleep Routine"
+    conversations = FakeConversationRepository([conv])
+    uc = _make_use_case(chat_repo=chat_repo, conversations=conversations)
+
+    await uc.execute(conv.id)
+
+    updated = await conversations.get_by_id(conv.id)
+    assert updated is not None and updated.title == "Better Sleep Routine"
+
+
+@pytest.mark.asyncio
+async def test_failed_fact_extraction_keeps_existing_facts() -> None:
+    user_id = uuid.uuid4()
+    conv, chat_repo = _seed_conversation_with_messages(user_id)
+    memories = FakeUserMemoryRepository()
+    await memories.add_fact(
+        user_id=user_id, fact_text="User is lactose intolerant", embedding=None,
+        source=f"session:{conv.id}",
+    )
+
+    class _Boom(FakeLLMGateway):
+        def extract_long_term_facts(self, *, transcript: str):
+            raise RuntimeError("boom")
+
+    uc = _make_use_case(
+        chat_repo=chat_repo, conversations=FakeConversationRepository([conv]),
+        user_memories=memories, llm=_Boom(),
+    )
+    await uc.execute(conv.id)
+
+    assert [f.fact_text for f in memories.facts] == ["User is lactose intolerant"]

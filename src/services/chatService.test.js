@@ -21,7 +21,10 @@ vi.mock("./storage.js", () => ({
 import {
   CHAT_TURN_PATH,
   clearActiveConversationId,
+  deleteConversation,
   endSession,
+  getConversationMessages,
+  listConversations,
   sendChatMessage,
 } from "./chatService.js";
 
@@ -108,6 +111,56 @@ describe("chatService", () => {
     });
     expect(mocks.clearStoredConversationId).toHaveBeenCalledWith("user-1");
     expect(data?.summary_pending).toBe(true);
+  });
+
+  it("ending a chat you have already left does not forget the chat you moved to", async () => {
+    mocks.getStoredConversationId.mockReturnValue("conv-B"); // user has since opened B
+    mocks.request.mockResolvedValueOnce({ conversation_id: "conv-A", status: "ended" });
+
+    await endSession("conv-A");
+
+    expect(mocks.request).toHaveBeenCalledWith("/api/v1/conversations/conv-A/end", {
+      method: "POST",
+    });
+    expect(mocks.clearStoredConversationId).not.toHaveBeenCalled();
+  });
+
+  it("listConversations returns the sidebar list (and [] for an unexpected body)", async () => {
+    mocks.request.mockResolvedValueOnce({ conversations: [{ id: "c1", title: "Sleep" }] });
+    expect(await listConversations()).toEqual([{ id: "c1", title: "Sleep" }]);
+    expect(mocks.request).toHaveBeenCalledWith("/api/v1/conversations");
+
+    mocks.request.mockResolvedValueOnce({});
+    expect(await listConversations()).toEqual([]);
+  });
+
+  it("getConversationMessages fetches one transcript by id", async () => {
+    mocks.request.mockResolvedValueOnce({ conversation_id: "c 1", messages: [] });
+    await getConversationMessages("c 1");
+    expect(mocks.request).toHaveBeenCalledWith("/api/v1/conversations/c%201/messages");
+  });
+
+  it("deleteConversation calls DELETE and forgets it if it was the saved open chat", async () => {
+    mocks.getStoredConversationId.mockReturnValue("conv-1");
+    mocks.request.mockResolvedValueOnce(null);
+
+    await deleteConversation("conv-1");
+
+    expect(mocks.request).toHaveBeenCalledWith("/api/v1/conversations/conv-1", { method: "DELETE" });
+    expect(mocks.clearStoredConversationId).toHaveBeenCalledWith("user-1");
+  });
+
+  it("deleteConversation leaves another saved chat alone and treats 404 as already deleted", async () => {
+    mocks.getStoredConversationId.mockReturnValue("conv-other");
+    mocks.request.mockRejectedValueOnce(Object.assign(new Error("nf"), { status: 404 }));
+
+    await expect(deleteConversation("conv-1")).resolves.toBeUndefined();
+    expect(mocks.clearStoredConversationId).not.toHaveBeenCalled();
+  });
+
+  it("deleteConversation surfaces real failures", async () => {
+    mocks.request.mockRejectedValueOnce(Object.assign(new Error("boom"), { status: 500 }));
+    await expect(deleteConversation("conv-1")).rejects.toThrow("boom");
   });
 
   it("clearActiveConversationId removes the stored id without calling the API", () => {

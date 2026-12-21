@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import asc, desc, select
+from sqlalchemy import asc, case, desc, select
 from sqlalchemy.orm import Session
 
 from app.domain.entities import ChatMessage
@@ -66,7 +66,12 @@ class SqlAlchemyChatRepository:
         stmt = (
             select(ChatHistoryORM)
             .where(ChatHistoryORM.conversation_id == conversation_id)
-            .order_by(asc(ChatHistoryORM.timestamp))
+            # `now()` is the transaction start, so a turn's user + assistant rows tie on
+            # timestamp; break the tie so the user message always precedes its reply.
+            .order_by(
+                asc(ChatHistoryORM.timestamp),
+                case((ChatHistoryORM.role == OrmChatRole.USER, 0), else_=1),
+            )
         )
         rows = list(self._s.execute(stmt).scalars().all())
         return [_to_entity(r) for r in rows]

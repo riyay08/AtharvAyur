@@ -111,6 +111,23 @@ async def test_existing_conversation_id_is_reused_without_creating_a_new_one() -
 
 
 @pytest.mark.asyncio
+async def test_resuming_an_ended_conversation_reopens_it_so_it_can_be_summarized_again() -> None:
+    user_id = uuid.uuid4()
+    conversation = Conversation(id=uuid.uuid4(), user_id=user_id, status=ConversationStatus.ENDED)
+    conversations = FakeConversationRepository([conversation])
+    uc, parts = _make_uc(conversations=conversations)
+
+    out = await uc.execute(
+        GenerateHealthReplyInput(user_id=user_id, message="One more thing", conversation_id=conversation.id)
+    )
+
+    assert out.conversation_id == conversation.id
+    reopened = await conversations.get_by_id(conversation.id)
+    assert reopened is not None and reopened.status is ConversationStatus.ACTIVE
+    assert parts["async_uow"].commits == 1  # the status flip is committed, not just flushed
+
+
+@pytest.mark.asyncio
 async def test_unknown_conversation_id_raises_not_found() -> None:
     uc, _ = _make_uc()
 

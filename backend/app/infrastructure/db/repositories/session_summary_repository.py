@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 
-from sqlalchemy import desc, select
+from sqlalchemy import delete, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domain.entities import SessionSummary as SessionSummaryEntity
@@ -62,3 +62,9 @@ class SqlAlchemySessionSummaryRepository:
         )
         result = await self._s.execute(stmt)
         return [_to_entity(r) for r in result.scalars().all()]
+
+    async def delete_for_conversation(self, conversation_id: uuid.UUID) -> None:
+        await self._s.execute(
+            delete(SessionSummaryORM).where(SessionSummaryORM.conversation_id == conversation_id)
+        )
+        await self._s.flush()

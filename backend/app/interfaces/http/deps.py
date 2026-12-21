@@ -42,7 +42,12 @@ from app.application.use_cases.auth import (
 from app.application.use_cases.chat import GenerateHealthReply
 from app.application.use_cases.chat_orchestrated import GenerateHealthReplyViaOrchestrator
 from app.application.use_cases.checkin import GetCheckInWeek, UpsertCheckIn
-from app.application.use_cases.conversations import EndConversation
+from app.application.use_cases.conversations import (
+    DeleteConversation,
+    EndConversation,
+    GetConversationMessages,
+    ListConversations,
+)
 from app.application.use_cases.environment import GetOrCreateDailyEnvironmentTip
 from app.application.use_cases.plan import (
     GenerateWeeklyPlan,
@@ -606,3 +611,27 @@ def make_end_conversation(
     uow: SqlAlchemyAsyncUnitOfWork = Depends(get_async_uow),
 ) -> EndConversation:
     return EndConversation(conversations=conversations, uow=uow)
+
+
+def make_list_conversations(
+    conversations: SqlAlchemyConversationRepository = Depends(get_conversation_repo),
+) -> ListConversations:
+    return ListConversations(conversations=conversations)
+
+
+def make_get_conversation_messages(
+    conversations: SqlAlchemyConversationRepository = Depends(get_conversation_repo),
+) -> GetConversationMessages:
+    return GetConversationMessages(conversations=conversations)
+
+
+def make_delete_conversation(
+    conversations: SqlAlchemyConversationRepository = Depends(get_conversation_repo),
+    summaries: SqlAlchemySessionSummaryRepository = Depends(get_session_summary_repo),
+    user_memories: SqlAlchemyUserMemoryRepository = Depends(get_user_memory_repo),
+    uow: SqlAlchemyAsyncUnitOfWork = Depends(get_async_uow),
+) -> DeleteConversation:
+    return DeleteConversation(
+        conversations=conversations, summaries=summaries, user_memories=user_memories, uow=uow
+    )
+

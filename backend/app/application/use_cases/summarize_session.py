@@ -26,13 +26,19 @@ from app.application.ports.repositories import (
     SessionSummaryRepository,
     UserMemoryRepository,
 )
-from app.domain.entities import ConversationStatus, SessionSummary
+from app.domain.entities import SessionSummary
 from app.domain.errors import NotFoundError
 from app.domain.services.context_blocks import build_conversation_transcript
 
 logger = logging.getLogger(__name__)
 
 _MAX_TITLE_LENGTH = 255
+
+
+def session_memory_source(conversation_id: uuid.UUID) -> str:
+    """`UserMemory.source` tag for facts extracted from one conversation. Shared with deletion so
+    removing a chat also removes what the assistant learned from it."""
+    return f"session:{conversation_id}"
 
 
 def _title_from_summary(summary_text: str) -> str:
@@ -73,6 +79,9 @@ class SummarizeSession:
         if not summary_text:
             return None
 
+        # A conversation can be resumed after it ended and then ended again. The new recap
+        # covers the whole transcript, so it replaces the old one rather than sitting next to it.
+        await self.summaries.delete_for_conversation(conversation_id)
         summary = await self.summaries.add(
             SessionSummary(
                 id=uuid.uuid4(),
@@ -81,9 +90,12 @@ class SummarizeSession:
             )
         )
 
-        conversation.title = _title_from_summary(summary_text)
-        conversation.status = ConversationStatus.ENDED
-        await self.conversations.update(conversation)
+        # Fallback label only: the AI-written title (`GenerateConversationTitle`) wins if it exists.
+        # Status is deliberately untouched — `EndConversation` owns it, and the user may have
+        # resumed the chat while this worker was running.
+        await self.conversations.set_title_if_unset(
+            conversation_id, _title_from_summary(summary_text)
+        )
 
         await self._extract_and_store_facts(
             user_id=conversation.user_id,
@@ -106,10 +118,15 @@ class SummarizeSession:
             )
             return
 
-        if not facts:
+        source = session_memory_source(conversation_id)
+        # Replace (not append to) facts from an earlier pass over this same conversation.
+        # Done only after extraction succeeded, so an LLM failure never wipes existing facts.
+        try:
+            await self.user_memories.delete_by_source(user_id=user_id, source=source)
+        except Exception:
+            logger.exception("Janitor: failed to clear prior facts for conversation %s", conversation_id)
             return
 
-        source = f"session:{conversation_id}"
         for fact_text in facts:
             try:
                 embedding = self.llm.embed(fact_text) or None

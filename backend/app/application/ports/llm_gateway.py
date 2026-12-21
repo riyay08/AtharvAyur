@@ -78,6 +78,14 @@ class LLMGateway(Protocol):
         """
         ...
 
+    def generate_conversation_title(self, *, transcript: str) -> str:
+        """Return a short (3-6 word) plain-text title for the chat sidebar.
+
+        Called in the background after a conversation's first exchange. Must describe
+        the topic, not answer it; no quotes, no trailing punctuation, never a diagnosis.
+        """
+        ...
+
     def extract_long_term_facts(self, *, transcript: str) -> tuple[str, ...]:
         """Return 0+ concise, declarative Long-Term Memory facts worth
         remembering beyond this session (e.g. "User is lactose intolerant",

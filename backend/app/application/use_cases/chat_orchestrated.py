@@ -126,6 +126,12 @@ class GenerateHealthReplyViaOrchestrator:
             conversation = await self.conversations.get_by_id(cmd.conversation_id)
             if conversation is None or conversation.user_id != cmd.user_id:
                 raise NotFoundError(f"Conversation {cmd.conversation_id} not found for this user.")
+            if conversation.status is ConversationStatus.ENDED:
+                # Resuming a past chat: reopen it so ending it again re-runs the Janitor
+                # (which replaces the old recap) and covers the new messages.
+                conversation.status = ConversationStatus.ACTIVE
+                await self.conversations.update(conversation)
+                await self.async_uow.commit()
             return cmd.conversation_id
 
         created = await self.conversations.add(

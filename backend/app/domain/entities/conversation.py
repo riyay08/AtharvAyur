@@ -20,3 +20,14 @@ class Conversation:
     status: ConversationStatus = ConversationStatus.ACTIVE
     title: str | None = None
     created_at: datetime | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ConversationOverview:
+    """Read model for the chat sidebar: a conversation plus a bit of activity metadata."""
+
+    conversation: Conversation
+    last_message_at: datetime | None
+    message_count: int
+    preview: str | None
+    """Start of the first user message — the sidebar's fallback label while the AI title is pending."""

@@ -22,6 +22,7 @@ from app.application.ports.webauthn_service import (
 from app.domain.entities import (
     ChatMessage,
     Conversation,
+    ConversationOverview,
     DailyCheckIn,
     DailyEnvironmentTip,
     HealthProfile,
@@ -262,6 +263,7 @@ class FakeLLMGateway:
             "Energy improved slightly by the end of the conversation; worth checking sleep quality again next time."
         ),
         long_term_facts: tuple[str, ...] = (),
+        conversation_title: str = "Better Sleep Routine",
     ) -> None:
         self._embedding = embedding if embedding is not None else [0.1] * 8
         self._reply_text = reply_text
@@ -272,6 +274,8 @@ class FakeLLMGateway:
         self._search_queries = search_queries
         self._session_summary = session_summary
         self._long_term_facts = long_term_facts
+        self._conversation_title = conversation_title
+        self.last_title_transcript: str | None = None
         self.calls: list[str] = []
         self.last_recent_history_block: str | None = None
         self.last_transcript: str | None = None
@@ -338,6 +342,11 @@ class FakeLLMGateway:
         self.last_transcript = transcript
         return self._session_summary
 
+    def generate_conversation_title(self, *, transcript: str) -> str:
+        self.calls.append("generate_conversation_title")
+        self.last_title_transcript = transcript
+        return self._conversation_title
+
     def extract_long_term_facts(self, *, transcript: str) -> tuple[str, ...]:
         self.calls.append("extract_long_term_facts")
         self.last_facts_transcript = transcript
@@ -347,8 +356,14 @@ class FakeLLMGateway:
 class FakeConversationRepository:
     """Async fake — matches the real `ConversationRepository` port (async methods)."""
 
-    def __init__(self, conversations: list[Conversation] | None = None) -> None:
+    def __init__(
+        self,
+        conversations: list[Conversation] | None = None,
+        chat_repo: "FakeChatRepository | None" = None,
+    ) -> None:
         self._by_id: dict[uuid.UUID, Conversation] = {c.id: c for c in (conversations or [])}
+        # Optional link to the transcript store so list/overview methods can be exercised.
+        self._chat_repo = chat_repo
 
     async def add(self, conversation: Conversation) -> Conversation:
         self._by_id[conversation.id] = conversation
@@ -363,6 +378,46 @@ class FakeConversationRepository:
         self._by_id[conversation.id] = conversation
         return conversation
 
+    async def delete(self, conversation_id: uuid.UUID) -> None:
+        self._by_id.pop(conversation_id, None)
+        if self._chat_repo is not None:
+            self._chat_repo.messages = [
+                m for m in self._chat_repo.messages if m.conversation_id != conversation_id
+            ]
+
+    async def set_title_if_unset(self, conversation_id: uuid.UUID, title: str) -> bool:
+        conv = self._by_id.get(conversation_id)
+        if conv is None or conv.title:
+            return False
+        conv.title = title[:255]
+        return True
+
+    async def list_overviews_for_user(
+        self, user_id: uuid.UUID, limit: int = 50
+    ) -> list[ConversationOverview]:
+        floor = datetime.min.replace(tzinfo=timezone.utc)
+        out: list[ConversationOverview] = []
+        for conv in self._by_id.values():
+            if conv.user_id != user_id:
+                continue
+            msgs = self._chat_repo.list_for_conversation(conv.id) if self._chat_repo else []
+            if not msgs:
+                continue
+            first_user = next((m.message for m in msgs if m.role.value == "user"), None)
+            out.append(
+                ConversationOverview(
+                    conversation=conv,
+                    last_message_at=max((m.timestamp for m in msgs if m.timestamp), default=None),
+                    message_count=len(msgs),
+                    preview=(first_user or "")[:120] or None,
+                )
+            )
+        out.sort(key=lambda o: o.last_message_at or floor, reverse=True)
+        return out[:limit]
+
+    async def list_messages(self, conversation_id: uuid.UUID) -> list[ChatMessage]:
+        return self._chat_repo.list_for_conversation(conversation_id) if self._chat_repo else []
+
 
 class FakeSessionSummaryRepository:
     """Async fake — matches the real `SessionSummaryRepository` port (async methods)."""
@@ -376,6 +431,9 @@ class FakeSessionSummaryRepository:
 
     async def list_for_conversation(self, conversation_id: uuid.UUID) -> list[SessionSummary]:
         return [s for s in self.summaries if s.conversation_id == conversation_id]
+
+    async def delete_for_conversation(self, conversation_id: uuid.UUID) -> None:
+        self.summaries = [s for s in self.summaries if s.conversation_id != conversation_id]
 
     async def list_recent_for_user(
         self, user_id: uuid.UUID, limit: int = 3
@@ -408,6 +466,9 @@ class FakeUserMemoryRepository:
         )
         self.facts.append(fact)
         return fact
+
+    async def delete_by_source(self, *, user_id: uuid.UUID, source: str) -> None:
+        self.facts = [f for f in self.facts if not (f.user_id == user_id and f.source == source)]
 
     async def search_relevant_facts(
         self, user_id: uuid.UUID, query_embedding: list[float], limit: int = 3

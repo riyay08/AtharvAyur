@@ -102,21 +102,54 @@ export async function endSession(conversationId) {
 
   await ensureSession();
 
+  // Only forget the saved "open chat" if it is the one being ended. Ending chat A in the
+  // background must not wipe the id of chat B that the user has since opened.
+  const clearIfActive = () => {
+    if (getActiveConversationId() === id) clearActiveConversationId();
+  };
+
   try {
     const data = await request(
       `/api/v1/conversations/${encodeURIComponent(id)}/end`,
       { method: "POST" }
     );
-    clearActiveConversationId();
+    clearIfActive();
     return data;
   } catch (e) {
     const status = e && typeof e === "object" && "status" in e ? e.status : undefined;
     if (status === 404) {
-      clearActiveConversationId();
+      clearIfActive();
       return null;
     }
     throw e;
   }
+}
+
+/**
+ * The sidebar: the user's chats (those with at least one message), most recently active first.
+ * `title` is AI-written and null until generated; `preview` is the first user message.
+ *
+ * @returns {Promise<Array<{
+ *   id: string, title: string | null, preview: string | null, status: string,
+ *   created_at: string | null, last_message_at: string | null, message_count: number
+ * }>>}
+ */
+export async function listConversations() {
+  await ensureSession();
+  const data = await request("/api/v1/conversations");
+  return Array.isArray(data?.conversations) ? data.conversations : [];
+}
+
+/**
+ * Full transcript of one chat, for reopening it where the user left off.
+ *
+ * @param {string} conversationId
+ * @returns {Promise<{ conversation_id: string, title: string | null, status: string,
+ *   messages: Array<{ id: string, role: "user" | "assistant", text: string, timestamp: string | null }> }>}
+ */
+export async function getConversationMessages(conversationId) {
+  await ensureSession();
+  return request(`/api/v1/conversations/${encodeURIComponent(conversationId)}/messages`);
 }
 
 /**
@@ -133,4 +166,24 @@ export async function startNewChatSession() {
 
 async function postChatTurn(body) {
   return request(CHAT_TURN_PATH, { method: "POST", json: body });
+}
+
+/**
+ * Permanently delete a chat, its messages, its recap and the facts learned from it.
+ * A 404 means it is already gone, which is what the caller wanted.
+ *
+ * @param {string} conversationId
+ * @returns {Promise<void>}
+ */
+export async function deleteConversation(conversationId) {
+  await ensureSession();
+  try {
+    await request(`/api/v1/conversations/${encodeURIComponent(conversationId)}`, {
+      method: "DELETE",
+    });
+  } catch (e) {
+    const status = e && typeof e === "object" && "status" in e ? e.status : undefined;
+    if (status !== 404) throw e;
+  }
+  if (getActiveConversationId() === conversationId) clearActiveConversationId();
 }
