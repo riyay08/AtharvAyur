@@ -15,6 +15,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends
 from app.application.dtos import GenerateHealthReplyInput
 from app.application.use_cases.chat_orchestrated import GenerateHealthReplyViaOrchestrator
 from app.infrastructure.background.title_worker import run_title_generation
+from app.interfaces.http.chat_throttle import throttle_chat
 from app.interfaces.http.deps import get_current_user_id, make_chat_orchestrated_use_case
 from app.interfaces.http.schemas.chat import CitationOut
 from app.interfaces.http.schemas.chat_v1 import ChatTurnRequest, ChatTurnResponse
@@ -22,7 +23,7 @@ from app.interfaces.http.schemas.chat_v1 import ChatTurnRequest, ChatTurnRespons
 router = APIRouter(prefix="/api/v1", tags=["chat"])
 
 
-@router.post("/chat", response_model=ChatTurnResponse)
+@router.post("/chat", response_model=ChatTurnResponse, dependencies=[Depends(throttle_chat)])
 async def chat_turn_v1(
     body: ChatTurnRequest,
     background_tasks: BackgroundTasks,

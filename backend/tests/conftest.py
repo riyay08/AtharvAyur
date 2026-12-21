@@ -22,3 +22,13 @@ def _no_real_title_worker(monkeypatch):
     monkeypatch.setattr(
         "app.interfaces.http.routers.v1.chat.run_title_generation", AsyncMock(), raising=True
     )
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate_limiter():
+    """The limiter is process-global; keep one test's traffic out of another's budget."""
+    from app.interfaces.http import rate_limit
+
+    rate_limit.limiter.reset()
+    yield
+    rate_limit.limiter.reset()

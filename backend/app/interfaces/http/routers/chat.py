@@ -6,13 +6,14 @@ from fastapi import APIRouter, Depends
 
 from app.application.dtos import GenerateHealthReplyInput
 from app.application.use_cases.chat import GenerateHealthReply
+from app.interfaces.http.chat_throttle import throttle_chat
 from app.interfaces.http.deps import get_current_user_id, make_chat_use_case
 from app.interfaces.http.schemas.chat import ChatRequest, ChatResponse, CitationOut
 
 router = APIRouter(tags=["chat"])
 
 
-@router.post("/chat", response_model=ChatResponse)
+@router.post("/chat", response_model=ChatResponse, dependencies=[Depends(throttle_chat)])
 async def chat_turn(
     body: ChatRequest,
     user_id: uuid.UUID = Depends(get_current_user_id),

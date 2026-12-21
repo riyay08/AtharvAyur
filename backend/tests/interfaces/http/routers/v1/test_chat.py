@@ -140,3 +140,82 @@ def test_chat_rejects_mismatched_lat_lon() -> None:
     response = client.post("/api/v1/chat", json={"message": "hi", "latitude": 1.0})
 
     assert response.status_code == 422
+
+
+# ---------- rate limiting ----------
+
+
+def test_chat_is_rate_limited_per_user_before_reaching_the_llm() -> None:
+    from app.interfaces.http import rate_limit
+
+    chat_repo = FakeChatRepository()
+    client = _client(user_id=uuid.uuid4(), chat_repo=chat_repo)
+    allowed = rate_limit.CHAT_PER_USER_MINUTE.limit
+
+    for _ in range(allowed):
+        assert client.post("/api/v1/chat", json={"message": "Any sleep tips?"}).status_code == 200
+    saved_before = len(chat_repo.messages)
+
+    response = client.post("/api/v1/chat", json={"message": "Any sleep tips?"})
+
+    assert response.status_code == 429
+    assert int(response.headers["Retry-After"]) >= 1
+    assert "quickly" in response.json()["detail"]
+    assert len(chat_repo.messages) == saved_before  # rejected before any work happened
+
+
+def test_chat_rate_limit_is_per_user_not_global() -> None:
+    from app.interfaces.http import rate_limit
+
+    noisy = _client(user_id=uuid.uuid4())
+    for _ in range(rate_limit.CHAT_PER_USER_MINUTE.limit):
+        noisy.post("/api/v1/chat", json={"message": "hi"})
+    assert noisy.post("/api/v1/chat", json={"message": "hi"}).status_code == 429
+
+    other = _client(user_id=uuid.uuid4())
+    assert other.post("/api/v1/chat", json={"message": "hi"}).status_code == 200
+
+
+def test_chat_rate_limit_also_applies_per_ip() -> None:
+    from app.interfaces.http import rate_limit
+
+    for _ in range(rate_limit.CHAT_PER_IP.limit):
+        rate_limit.enforce(rate_limit.CHAT_PER_IP, "testclient")
+
+    # A brand-new user on the same IP is still refused.
+    response = _client(user_id=uuid.uuid4()).post("/api/v1/chat", json={"message": "hi"})
+
+    assert response.status_code == 429
+
+
+def test_unauthenticated_chat_is_401_and_does_not_burn_the_ip_budget() -> None:
+    from app.interfaces.http import rate_limit
+
+    anon = _client(user_id=None)
+    for _ in range(rate_limit.CHAT_PER_IP.limit + 5):
+        assert anon.post("/api/v1/chat", json={"message": "hi"}).status_code == 401
+
+    assert _client(user_id=uuid.uuid4()).post("/api/v1/chat", json={"message": "hi"}).status_code == 200
+
+
+def test_legacy_chat_route_shares_the_same_limit() -> None:
+    from types import SimpleNamespace
+
+    from app.interfaces.http import rate_limit
+    from app.interfaces.http.deps import make_chat_use_case
+
+    class _StubUseCase:
+        async def execute(self, _input):
+            return SimpleNamespace(
+                blocked=False, reply_text="ok", block_reason=None, citations=[], search_queries=[]
+            )
+
+    app = create_app()
+    user_id = uuid.uuid4()
+    app.dependency_overrides[get_current_user_id] = lambda: user_id
+    app.dependency_overrides[make_chat_use_case] = lambda: _StubUseCase()
+    client = TestClient(app)
+
+    for _ in range(rate_limit.CHAT_PER_USER_MINUTE.limit):
+        assert client.post("/chat", json={"message": "hi"}).status_code == 200
+    assert client.post("/chat", json={"message": "hi"}).status_code == 429

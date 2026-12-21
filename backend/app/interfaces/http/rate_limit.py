@@ -33,6 +33,7 @@ class Rule:
     name: str
     limit: int
     window_seconds: int
+    message: str | None = None  # user-facing 429 text; falls back to the generic one
 
 
 class RateLimiter:
@@ -78,10 +79,10 @@ class RateLimiter:
 limiter = RateLimiter()
 
 
-def _too_many(retry_after: int) -> HTTPException:
+def _too_many(retry_after: int, message: str | None = None) -> HTTPException:
     return HTTPException(
         status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-        detail="Too many attempts. Please wait a bit and try again.",
+        detail=message or "Too many attempts. Please wait a bit and try again.",
         headers={"Retry-After": str(retry_after)},
     )
 
@@ -97,7 +98,7 @@ def enforce(rule: Rule, identity: str) -> None:
         return
     retry_after = limiter.hit(rule, identity)
     if retry_after is not None:
-        raise _too_many(retry_after)
+        raise _too_many(retry_after, rule.message)
 
 
 def limit_by_ip(rule: Rule) -> Callable[[Request], None]:
@@ -119,3 +120,11 @@ PHONE_REQUEST_PER_IP = Rule("phone-request-ip", limit=5, window_seconds=600)
 PHONE_REQUEST_PER_PHONE = Rule("phone-request-phone", limit=3, window_seconds=600)
 PHONE_VERIFY_PER_IP = Rule("phone-verify-ip", limit=20, window_seconds=600)
 ANON_TOKEN_PER_IP = Rule("anon-token-ip", limit=10, window_seconds=3600)
+
+# Chat calls the (paid, quota-limited) LLM, so it is throttled per user *and* per IP: the
+# per-user rules stop one account looping a script, the per-IP rule stops a script that
+# mints many accounts. Normal conversation is well under these.
+_CHAT_MESSAGE = "You're sending messages very quickly. Please wait a moment and try again."
+CHAT_PER_USER_MINUTE = Rule("chat-user-min", limit=12, window_seconds=60, message=_CHAT_MESSAGE)
+CHAT_PER_USER_HOUR = Rule("chat-user-hour", limit=150, window_seconds=3600, message=_CHAT_MESSAGE)
+CHAT_PER_IP = Rule("chat-ip", limit=100, window_seconds=600, message=_CHAT_MESSAGE)
