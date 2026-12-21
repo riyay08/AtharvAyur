@@ -1,5 +1,5 @@
 output "api_public_dns" {
-  description = "Point VITE_API_URL at http://THIS:8000 (or put HTTPS proxy in front)."
+  description = "Create a DNS record (e.g. api.<your-domain>) pointing at this host, then set the GitHub variable VITE_API_URL to https://api.<your-domain>. Do not use http://THIS:8000 — that port is not public."
   value       = aws_eip.api.public_dns
 }
 

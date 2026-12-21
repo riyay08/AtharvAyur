@@ -24,6 +24,7 @@ from app.interfaces.http.routers import (
 from app.interfaces.http.routers.v1 import chat as chat_v1_router
 from app.interfaces.http.routers.v1 import conversations as conversations_router
 from app.scheduler import shutdown_scheduler, start_scheduler
+from app.startup_checks import enforce as enforce_safe_settings
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,10 @@ async def lifespan(_app: FastAPI):
 
 
 def create_app() -> FastAPI:
+    # Fail closed: with APP_ENV=production this raises (and the process exits)
+    # instead of serving traffic with weak secrets / dev-only auth switches.
+    enforce_safe_settings(settings)
+
     _prov = (settings.llm_provider or "gemini").strip().lower()
     logger.info(
         "LLM provider=%s (set LLM_PROVIDER in backend/.env; defaults to gemini if unset)",

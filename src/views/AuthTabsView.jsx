@@ -10,11 +10,13 @@ import { useTranslation } from "react-i18next";
  * }} props
  */
 export function AuthTabsView({ tabs, activeId, onChange }) {
-  const { t } = useTranslation();
+  useTranslation();
+  // A single tab (e.g. email-only signup while phone login is off) needs no switcher.
+  if (tabs.length < 2) return null;
   return (
     <div
       role="tablist"
-      aria-label={t("auth.tabs.email") + " / " + t("auth.tabs.phone")}
+      aria-label={tabs.map((tab) => tab.label).join(" / ")}
       className="mb-5 grid grid-flow-col auto-cols-fr gap-2 rounded-xl border border-white/10 bg-black/40 p-1"
     >
       {tabs.map((tab) => {

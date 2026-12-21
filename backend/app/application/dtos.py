@@ -20,7 +20,7 @@ from app.domain.value_objects import Citation
 
 @dataclass(frozen=True, slots=True)
 class IssueTokenInput:
-    user_id: uuid.UUID | None = None
+    """No fields on purpose: clients may not name the user a token is minted for."""
 
 
 @dataclass(frozen=True, slots=True)

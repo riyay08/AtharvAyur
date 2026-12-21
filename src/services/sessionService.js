@@ -1,51 +1,21 @@
 /**
- * Session lifecycle: ensures a JWT exists before any authenticated request.
- * Uses a single in-flight promise so concurrent callers share the same token.
+ * Session guard: every authenticated feature call goes through `ensureSession()` first.
+ *
+ * It used to silently call `POST /auth/token` to mint an anonymous account whenever no token
+ * was stored, and it sent the stored user id so the server would "rotate" the token. That
+ * endpoint is now disabled (it allowed taking over any account whose id was known), and the
+ * app requires a real sign-in before any feature screen renders. So if there is no token here,
+ * the right behavior is to fail the call with a 401-shaped error, not to create an account.
  */
 
-import { request } from "./apiClient.js";
-import {
-  clearStoredUserId,
-  getStoredAccessToken,
-  getStoredUserId,
-  setStoredAccessToken,
-  setStoredUserId,
-} from "./storage.js";
+import { getStoredAccessToken } from "./storage.js";
 
-let _sessionInFlight = null;
+export const SIGNED_OUT_MESSAGE = "You're signed out. Please sign in to continue.";
 
+/** Resolves when a token is available; otherwise rejects with `status: 401`. */
 export async function ensureSession() {
   if (getStoredAccessToken()) return;
-  if (!_sessionInFlight) {
-    _sessionInFlight = (async () => {
-      const attempt = async (body) => {
-        return request("/auth/token", {
-          method: "POST",
-          json: body,
-          auth: false,
-        });
-      };
-
-      let body = {};
-      const sid = getStoredUserId();
-      if (sid) body.user_id = sid;
-      try {
-        const data = await attempt(body);
-        setStoredAccessToken(data.access_token);
-        if (data.user_id) setStoredUserId(String(data.user_id));
-      } catch (err) {
-        if (err && /** @type {any} */ (err).status === 404 && sid) {
-          clearStoredUserId();
-          const data = await attempt({});
-          setStoredAccessToken(data.access_token);
-          if (data.user_id) setStoredUserId(String(data.user_id));
-        } else {
-          throw err;
-        }
-      }
-    })().finally(() => {
-      _sessionInFlight = null;
-    });
-  }
-  await _sessionInFlight;
+  const err = new Error(SIGNED_OUT_MESSAGE);
+  /** @type {any} */ (err).status = 401;
+  throw err;
 }

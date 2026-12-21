@@ -4,7 +4,7 @@ This lives in your repo so **you** (or CI) apply it against **your** AWS account
 
 ## What gets created
 
-- **EC2** (Amazon Linux 2023) with **Elastic IP**, security group (**22** SSH + **8000** FastAPI).
+- **EC2** (Amazon Linux 2023) with **Elastic IP**, security group (**22** SSH + **80/443** for the HTTPS reverse proxy). FastAPI's port **8000 is deliberately not opened**; the API binds to loopback and is reached through HTTPS only.
 - **User-data** installs **Docker** and **Compose v2** and creates `/home/ec2-user/AtharvAyur`.
 - **IAM OIDC provider** for `token.actions.githubusercontent.com` (unless it already exists in the account — see below).
 - **IAM role** `AtharvAyur` workflows can assume to **sync assets to your existing S3 bucket** (`ListBucket`, `PutObject`, `DeleteObject` on bucket + prefix `/*`).
@@ -64,7 +64,7 @@ Repo **Settings → Secrets and variables → Actions → Variables**:
 | `AWS_REGION` | Same as Terraform (e.g. `us-east-2`) |
 | `AWS_DEPLOY_ROLE` | `terraform output -raw aws_deploy_role_arn` |
 | `S3_BUCKET` | `terraform output -raw frontend_bucket` (or `atharvayur`) |
-| `VITE_API_URL` | `http://<elastic-ip-or-dns>:8000` |
+| `VITE_API_URL` | `https://api.<your-domain>` (DNS → the Elastic IP; HTTPS via the `https` compose profile — see `docs/AWS_DEPLOYMENT.md` section 5). Not `http://…:8000`. |
 | `EC2_HOST` | Same public DNS/IP as terraform output (**after EIP associates**, use `terraform refresh` then output again) |
 
 Leave **`CLOUDFRONT_FRONTEND_ID`** unset if you only use **S3 website** — the Deploy workflow skips invalidation when it is blank.

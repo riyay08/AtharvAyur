@@ -38,7 +38,9 @@
     "switchToSignup": "Create an account",
     "switchToLogin": "Log in instead",
     "altMethods": "Or use email, phone, or passkey",
+    "altMethodsNoPhone": "Or use email or passkey",
     "altMethodsSignup": "Or sign up with email or phone",
+    "altMethodsSignupNoPhone": "Or sign up with email",
     "googleDevHint": "Google sign-in is off until you set VITE_GOOGLE_CLIENT_ID in .env and restart the dev server.",
     "tabs": {
       "email": "Email",
@@ -60,6 +62,7 @@
     "passkeyEmailHint": "Email (optional, narrows the prompt)",
     "passkeyContinue": "Continue with a passkey",
     "passkeyUnsupported": "Your browser/device doesn't expose passkeys. Use email or phone for now.",
+    "passkeyUnsupportedNoPhone": "Your browser/device doesn't expose passkeys. Use email for now.",
     "errors": {
       "invalidEmail": "Enter a valid email address.",
       "invalidPhone": "Enter a valid phone number including country code (e.g. +14155551234).",

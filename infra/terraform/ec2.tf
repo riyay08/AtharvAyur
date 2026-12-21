@@ -1,6 +1,6 @@
 resource "aws_security_group" "api" {
   name        = "${var.project}-api-sg"
-  description = "SSH + API port for AtharvAyur backend"
+  description = "SSH + HTTPS for AtharvAyur backend (FastAPI :8000 is NOT public)"
 
   ingress {
     description = "SSH"
@@ -10,12 +10,24 @@ resource "aws_security_group" "api" {
     cidr_blocks = [var.admin_ssh_cidr]
   }
 
+  # The API container only listens on the host's loopback (docker-compose.aws.yml), and port
+  # 8000 is intentionally NOT opened here. Browsers reach the API over HTTPS through the
+  # reverse proxy (Caddy `https` compose profile, or your own) on 443; 80 is only for the
+  # HTTP->HTTPS redirect and Let's Encrypt validation.
   ingress {
-    description = "FastAPI"
-    from_port   = 8000
-    to_port     = 8000
+    description = "HTTP (redirect to HTTPS + ACME challenge)"
+    from_port   = 80
+    to_port     = 80
     protocol    = "tcp"
-    cidr_blocks = [var.api_port_cidr]
+    cidr_blocks = [var.https_ingress_cidr]
+  }
+
+  ingress {
+    description = "HTTPS (API via reverse proxy)"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = [var.https_ingress_cidr]
   }
 
   egress {

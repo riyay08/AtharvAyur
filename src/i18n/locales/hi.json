@@ -38,7 +38,9 @@
     "switchToSignup": "नया खाता बनाएं",
     "switchToLogin": "इसके बजाय लॉग इन करें",
     "altMethods": "या ईमेल, फ़ोन या पासकी से जारी रखें",
+    "altMethodsNoPhone": "या ईमेल या पासकी से जारी रखें",
     "altMethodsSignup": "या ईमेल या फ़ोन से साइन अप करें",
+    "altMethodsSignupNoPhone": "या ईमेल से साइन अप करें",
     "googleDevHint": "Google साइन-इन के लिए .env में VITE_GOOGLE_CLIENT_ID सेट करें और डेव सर्वर फिर से चलाएँ।",
     "tabs": {
       "email": "ईमेल",
@@ -60,6 +62,7 @@
     "passkeyEmailHint": "ईमेल (वैकल्पिक — सही पासकी ढूंढने में मदद करता है)",
     "passkeyContinue": "पासकी से जारी रखें",
     "passkeyUnsupported": "आपका ब्राउज़र/डिवाइस पासकी सपोर्ट नहीं करता। अभी ईमेल या फ़ोन का उपयोग करें।",
+    "passkeyUnsupportedNoPhone": "आपका ब्राउज़र/डिवाइस पासकी सपोर्ट नहीं करता। अभी ईमेल का उपयोग करें।",
     "errors": {
       "invalidEmail": "मान्य ईमेल पता दर्ज करें।",
       "invalidPhone": "देश कोड के साथ मान्य फ़ोन नंबर दर्ज करें (जैसे +919876543210)।",

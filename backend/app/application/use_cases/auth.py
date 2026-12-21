@@ -92,18 +92,23 @@ def _b64url_decode(s: str) -> bytes:
 
 @dataclass(frozen=True, slots=True)
 class IssueAccessToken:
+    """Create a brand-new anonymous account and return a token for it.
+
+    SECURITY: this must never look up an existing user from client input. It
+    used to accept a `user_id` and mint a token for it with no proof of
+    possession, which let anyone who learned a user's UUID take over that
+    account. Re-authentication for existing users goes through the login
+    endpoints (password, OTP, Google, passkey) only.
+    """
+
     users: UserRepository
     audit: AuditLogRepository
     tokens: TokenService
     uow: UnitOfWork
 
-    def execute(self, cmd: IssueTokenInput) -> IssueTokenOutput:
-        user: User | None = None
-        if cmd.user_id is not None:
-            user = self.users.get_by_id(cmd.user_id)
-        if user is None:
-            user = self.users.add(User.new())
-            self.audit.record(actor=str(user.id), action="auth.user_created")
+    def execute(self, cmd: IssueTokenInput | None = None) -> IssueTokenOutput:
+        user = self.users.add(User.new())
+        self.audit.record(actor=str(user.id), action="auth.user_created")
         token = self.tokens.issue(user_id=user.id)
         self.audit.record(actor=str(user.id), action="auth.token_issued")
         self.uow.commit()

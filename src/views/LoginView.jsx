@@ -2,6 +2,7 @@ import { Fingerprint, KeyRound, Loader2, Mail, Phone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { showAltMethodsDivider } from "../utils/googleSignInEnv.js";
+import { isPhoneLoginEnabled } from "../utils/phoneLoginEnv.js";
 import { AuthTabsView } from "./AuthTabsView.jsx";
 import { GoogleSignInSection } from "./GoogleSignInSection.jsx";
 
@@ -19,9 +20,10 @@ const SECONDARY_BTN =
 export function LoginView({ vm, googleClientId, passkeySupported, onGoogleToken }) {
   const { t } = useTranslation();
 
+  const phoneEnabled = isPhoneLoginEnabled();
   const tabs = [
     { id: "email", label: t("auth.tabs.email") },
-    { id: "phone", label: t("auth.tabs.phone") },
+    ...(phoneEnabled ? [{ id: "phone", label: t("auth.tabs.phone") }] : []),
     { id: "passkey", label: t("auth.tabs.passkey"), disabled: !passkeySupported },
   ];
 
@@ -35,7 +37,7 @@ export function LoginView({ vm, googleClientId, passkeySupported, onGoogleToken 
         <div className="mb-6 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.2em] text-slate-500">
           <span className="h-px flex-1 bg-white/10" />
           <span className="max-w-[12rem] text-center normal-case leading-snug tracking-normal text-slate-400">
-            {t("auth.altMethods")}
+            {t(phoneEnabled ? "auth.altMethods" : "auth.altMethodsNoPhone")}
           </span>
           <span className="h-px flex-1 bg-white/10" />
         </div>
@@ -87,7 +89,7 @@ export function LoginView({ vm, googleClientId, passkeySupported, onGoogleToken 
         </form>
       ) : null}
 
-      {vm.tab === "phone" ? (
+      {phoneEnabled && vm.tab === "phone" ? (
         <div className="space-y-3">
           <form className="space-y-3" onSubmit={vm.submitPhoneRequest} noValidate>
             <label className="block text-xs font-medium uppercase tracking-wide text-slate-400" htmlFor="login-phone">
@@ -174,7 +176,9 @@ export function LoginView({ vm, googleClientId, passkeySupported, onGoogleToken 
             {t("auth.passkeyContinue")}
           </button>
           {!passkeySupported ? (
-            <p className="text-xs text-amber-300/80">{t("auth.passkeyUnsupported")}</p>
+            <p className="text-xs text-amber-300/80">
+              {t(phoneEnabled ? "auth.passkeyUnsupported" : "auth.passkeyUnsupportedNoPhone")}
+            </p>
           ) : null}
         </div>
       ) : null}

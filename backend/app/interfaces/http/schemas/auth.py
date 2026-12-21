@@ -8,9 +8,8 @@ from pydantic import BaseModel, EmailStr, Field
 
 
 class AuthSessionRequest(BaseModel):
-    """Optional existing user id (e.g. from localStorage) to mint a new access token."""
-
-    user_id: uuid.UUID | None = None
+    """Body of `POST /auth/token`. Intentionally empty: a client can never choose
+    which user the token is for (unknown fields such as a legacy `user_id` are ignored)."""
 
 
 class TokenResponse(BaseModel):

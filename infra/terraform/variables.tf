@@ -32,9 +32,9 @@ variable "admin_ssh_cidr" {
   default     = "0.0.0.0/0"
 }
 
-variable "api_port_cidr" {
+variable "https_ingress_cidr" {
   type        = string
-  description = "IPv4 range allowed to reach the FastAPI port (8000) from browsers — start with 0.0.0.0/0; tighten later."
+  description = "IPv4 range allowed to reach the API reverse proxy on ports 80/443. Browsers anywhere need access, so keep 0.0.0.0/0 unless you front the API with CloudFront/ALB and restrict to their ranges. FastAPI port 8000 is never opened."
   default     = "0.0.0.0/0"
 }
 

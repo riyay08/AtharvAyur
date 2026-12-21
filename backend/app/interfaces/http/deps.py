@@ -97,6 +97,9 @@ from app.models.user import User as UserORM
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
+# Same scheme, but a missing header yields `None` instead of a 401. Used where a
+# bearer token is optional supporting evidence (see `get_optional_user_id`).
+_optional_oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token", auto_error=False)
 
 
 # ---------- Session / UoW ----------
@@ -181,6 +184,22 @@ def get_current_user_id(
     if db.get(UserORM, user_id) is None:
         raise invalid
     return user_id
+
+
+def get_optional_user_id(
+    token: str | None = Depends(_optional_oauth2_scheme),
+    tokens: TokenService = Depends(get_token_service),
+) -> uuid.UUID | None:
+    """User id from a *valid* bearer token, or `None` (no/invalid token, no error).
+
+    Only proves possession of a token; it does not check the user still exists.
+    """
+    if not token:
+        return None
+    try:
+        return tokens.verify(token)
+    except (ValidationError, ValueError):
+        return None
 
 
 # ---------- Repositories ----------
@@ -469,7 +488,8 @@ def make_request_phone_otp(
         clock=clock,
         audit=audit,
         uow=uow,
-        expose_dev_code=settings.auth_expose_dev_otp,
+        # Belt and braces: even if the flag is mis-set, production never returns the code.
+        expose_dev_code=settings.auth_expose_dev_otp and not settings.is_production,
     )
 
 

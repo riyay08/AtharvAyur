@@ -1,8 +1,24 @@
 # AWS single-EC2 style: Postgres (pgvector) + API on one host.
 #
-# Expects a populated backend/.env on the host. At minimum set:
-#   HOLISTICA_DB_PASSWORD, JWT_SECRET_KEY, LLM_PROVIDER, GROQ_API_KEY (or GEMINI_API_KEY),
-#   CORS_ORIGINS, WEBAUTHN_RP_ID, WEBAUTHN_RP_NAME, WEBAUTHN_ORIGIN, OPENWEATHER_API_KEY
+# Expects a populated backend/.env on the host. Required (the stack refuses to start without them):
+#   HOLISTICA_DB_PASSWORD   strong DB password (compose aborts if unset)
+#   JWT_SECRET_KEY          >= 32 random chars:  openssl rand -hex 32   (API refuses to boot otherwise)
+#   CORS_ORIGINS            exact frontend origin(s), e.g. https://atharvayur.ai,https://www.atharvayur.ai
+# Plus the usual: LLM_PROVIDER, GROQ_API_KEY (or GEMINI_API_KEY), OPENWEATHER_API_KEY,
+#   WEBAUTHN_RP_ID, WEBAUTHN_RP_NAME, WEBAUTHN_ORIGIN, GOOGLE_CLIENT_ID (optional)
+#
+# This file runs the API with APP_ENV=production, which turns on the startup guard in
+# app/startup_checks.py: the container exits with a clear error if auth settings are unsafe
+# (default/short JWT secret, AUTH_EXPOSE_DEV_OTP=true, default DB credentials, ...).
+#
+# HTTPS / port 8000:
+#   The API is NOT published to the network. Port 8000 is bound to the host's loopback only
+#   (health checks and a host-level reverse proxy can use it; the internet cannot). Public
+#   traffic must arrive over HTTPS via one of:
+#     a) the bundled Caddy proxy (automatic Let's Encrypt):  set API_DOMAIN=api.example.com and
+#        COMPOSE_PROFILES=https in backend/.env, point that DNS name at this host, and open
+#        security-group ports 80 + 443.
+#     b) your own proxy / ALB (see docs/AWS_DEPLOYMENT.md section 5).
 #
 # Usage on server (from backend/):
 #   docker compose -f docker-compose.aws.yml up -d --build
@@ -16,7 +32,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: holistica
-      POSTGRES_PASSWORD: ${HOLISTICA_DB_PASSWORD:-holistica}
+      POSTGRES_PASSWORD: ${HOLISTICA_DB_PASSWORD:?Set HOLISTICA_DB_PASSWORD in backend/.env (no default is allowed)}
       POSTGRES_DB: holistica_health
     volumes:
       - holistica_pgdata:/var/lib/postgresql/data
@@ -30,15 +46,42 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      # Loopback only — never 0.0.0.0. Reachable from this host (deploy health check, local
+      # reverse proxy) but not from the internet, regardless of the security group.
+      - "127.0.0.1:8000:8000"
     env_file:
       - .env
     environment:
+      APP_ENV: production
+      # Trust X-Forwarded-For from the proxy in front of us so per-IP rate limits see the real
+      # client address. Safe because 8000 is not reachable from outside the host/network.
+      FORWARDED_ALLOW_IPS: "*"
       # Override DATABASE_URL so it points at the Docker service, not localhost.
-      DATABASE_URL: postgresql+psycopg2://holistica:${HOLISTICA_DB_PASSWORD:-holistica}@db:5432/holistica_health
+      DATABASE_URL: postgresql+psycopg2://holistica:${HOLISTICA_DB_PASSWORD:?Set HOLISTICA_DB_PASSWORD in backend/.env}@db:5432/holistica_health
     depends_on:
       db:
         condition: service_healthy
 
+  # Optional HTTPS terminator. Enabled with COMPOSE_PROFILES=https (set in backend/.env).
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # Compose interpolates this even when the profile is off, so it can't be `:?required`.
+      # If you enable the profile and forget it, Caddy exits immediately with a config error.
+      API_DOMAIN: ${API_DOMAIN:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
 volumes:
   holistica_pgdata:
+  caddy_data:
+  caddy_config:

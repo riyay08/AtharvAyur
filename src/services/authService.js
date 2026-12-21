@@ -44,6 +44,15 @@ function maybeAttachAnonymousUser(payload) {
   return { ...payload, anonymous_user_id: anon };
 }
 
+/**
+ * The server only honors `anonymous_user_id` when the request also carries a valid bearer token
+ * for that same user (proof the caller owns it). Send the token only in that case.
+ * @param {{ anonymous_user_id?: string }} body
+ */
+function claimsAnonymousAccount(body) {
+  return Boolean(body.anonymous_user_id);
+}
+
 export async function signUpWithEmail({ email, password, displayName }) {
   const body = maybeAttachAnonymousUser({
     email,
@@ -53,7 +62,7 @@ export async function signUpWithEmail({ email, password, displayName }) {
   const session = await request("/auth/signup/email", {
     method: "POST",
     json: body,
-    auth: false,
+    auth: claimsAnonymousAccount(body),
   });
   return persistSession(session);
 }
@@ -84,7 +93,7 @@ export async function verifyPhoneOtp({ phone, code, displayName }) {
   const session = await request("/auth/phone/verify-otp", {
     method: "POST",
     json: body,
-    auth: false,
+    auth: claimsAnonymousAccount(body),
   });
   return persistSession(session);
 }
@@ -94,7 +103,7 @@ export async function signInWithGoogle({ idToken }) {
   const session = await request("/auth/google", {
     method: "POST",
     json: body,
-    auth: false,
+    auth: claimsAnonymousAccount(body),
   });
   return persistSession(session);
 }

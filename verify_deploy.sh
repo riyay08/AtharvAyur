@@ -5,6 +5,7 @@
 #   ./verify_deploy.sh                          # default host 3.144.81.108
 #   ./verify_deploy.sh 3.144.81.108
 #   EC2_HOST=ec2-....amazonaws.com ./verify_deploy.sh
+#   API_BASE_URL=https://api.atharvayur.ai ./verify_deploy.sh   # after port 8000 is closed
 #
 # Optional (for Docker log check over SSH):
 #   SSH_KEY=~/Downloads/Atharvayur.pem ./verify_deploy.sh
@@ -18,7 +19,10 @@ API_PORT="${API_PORT:-8000}"
 SSH_KEY="${SSH_KEY:-}"
 REPO_PATH="${REPO_PATH:-~/AtharvAyur/backend}"
 
-API_BASE="http://${EC2_HOST}:${API_PORT}"
+# Port 8000 is closed publicly (loopback-only). Point this at the HTTPS API, e.g.
+#   API_BASE_URL=https://api.atharvayur.ai ./verify_deploy.sh
+API_BASE="${API_BASE_URL:-http://${EC2_HOST}:${API_PORT}}"
+API_BASE="${API_BASE%/}"
 FAILURES=()
 
 log() { printf '%s\n' "$*"; }
