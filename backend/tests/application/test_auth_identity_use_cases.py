@@ -296,6 +296,54 @@ def test_signin_google_links_existing_email_user():
     assert b["users"].get_by_email(Email("link@example.com")).google_sub == "g-2"
 
 
+def _google_uc(b, verifier):
+    return SignInWithGoogle(
+        users=b["users"],
+        credentials=b["credentials"],
+        verifier=verifier,
+        audit=b["audit"],
+        tokens=b["tokens"],
+        clock=b["clock"],
+        uow=b["uow"],
+    )
+
+
+def test_signin_google_does_not_link_existing_account_when_email_unverified():
+    b = _bundle()
+    SignUpWithEmail(**b).execute(
+        SignUpWithEmailInput(email="victim@example.com", password="hunter22!")
+    )
+    verifier = FakeGoogleTokenVerifier(
+        sub="attacker-sub", email="victim@example.com", email_verified=False
+    )
+    with pytest.raises(AuthenticationError):
+        _google_uc(b, verifier).execute(SignInWithGoogleInput(id_token="opaque"))
+    victim = b["users"].get_by_email(Email("victim@example.com"))
+    assert victim.google_sub is None
+    assert b["users"].get_by_google_sub("attacker-sub") is None
+
+
+def test_signin_google_marks_linked_account_email_verified():
+    b = _bundle()
+    SignUpWithEmail(**b).execute(
+        SignUpWithEmailInput(email="link2@example.com", password="hunter22!")
+    )
+    _google_uc(b, FakeGoogleTokenVerifier(sub="g-3", email="link2@example.com")).execute(
+        SignInWithGoogleInput(id_token="opaque")
+    )
+    assert b["users"].get_by_email(Email("link2@example.com")).email_verified is True
+
+
+def test_signin_google_unverified_new_user_gets_no_email_attached():
+    b = _bundle()
+    out = _google_uc(
+        b, FakeGoogleTokenVerifier(sub="g-4", email="new@example.com", email_verified=False)
+    ).execute(SignInWithGoogleInput(id_token="opaque"))
+    assert out.is_new_user is True
+    assert out.email is None
+    assert b["users"].get_by_email(Email("new@example.com")) is None
+
+
 # ---------- Passkey (WebAuthn) ----------
 
 

@@ -316,27 +316,42 @@ class SignInWithGoogle:
         user = self.users.get_by_google_sub(claims.sub)
         is_new = False
 
-        if user is None and claims.email:
+        # Only an email that *Google itself has verified* may be tied to an account. Anyone can
+        # create a Google account with someone else's address and leave it unverified, so
+        # trusting the bare claim would let them take over that person's account.
+        verified_email = claims.email if claims.email and claims.email_verified else None
+
+        if user is None and verified_email:
             # A user who signed up with email/password may now link Google by
             # reusing the same address.
             try:
-                candidate = self.users.get_by_email(Email(claims.email))
+                candidate = self.users.get_by_email(Email(verified_email))
             except ValueError:
                 candidate = None
             if candidate is not None:
                 candidate.google_sub = claims.sub
-                candidate.email_verified = (
-                    candidate.email_verified or bool(claims.email_verified)
-                )
+                candidate.email_verified = True
                 user = candidate
+        elif user is None and claims.email and not claims.email_verified:
+            # Unverified claim: never link it, and don't let it shadow an address that an
+            # existing account already owns.
+            try:
+                taken = self.users.get_by_email(Email(claims.email)) is not None
+            except ValueError:
+                taken = False
+            if taken:
+                raise AuthenticationError(
+                    "Google hasn't verified this email address, so it can't be used to sign in "
+                    "to an existing account. Verify the address with Google, or sign in another way."
+                )
 
         if user is None:
             user = self._resolve_base_user(cmd.anonymous_user_id)
             user.google_sub = claims.sub
-            if claims.email:
+            if verified_email:
                 try:
-                    user.email = Email(claims.email)
-                    user.email_verified = bool(claims.email_verified)
+                    user.email = Email(verified_email)
+                    user.email_verified = True
                 except ValueError:
                     pass
             user.display_name = claims.name or user.display_name
