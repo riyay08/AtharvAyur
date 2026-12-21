@@ -1,0 +1,85 @@
+.analytics-header {
+  max-width: var(--max-content);
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md) 0;
+}
+
+.analytics-folio-tabs {
+  display: flex;
+  gap: var(--space-md);
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: var(--space-md);
+  border-bottom: 1px solid rgba(200, 117, 51, 0.3);
+  max-width: var(--max-content);
+  margin: 0 auto;
+}
+
+.analytics-folio-tabs button {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  background: none;
+  border: none;
+  padding: 0.5rem 0.25rem;
+  cursor: pointer;
+  color: var(--manuscript-muted);
+  border-bottom: 2px solid transparent;
+  transition: color var(--duration-fast), border-color var(--duration-fast), text-shadow var(--duration-fast);
+}
+
+.analytics-folio-tabs button.is-active {
+  color: var(--turmeric-gold);
+  border-bottom-color: var(--copper-bright);
+  text-shadow: 0 0 20px rgba(232, 185, 35, 0.2);
+}
+
+.analytics-folio-spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+  max-width: var(--max-content);
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md) var(--space-xl);
+}
+
+.analytics-folio {
+  position: relative;
+  padding: var(--space-md);
+  background: linear-gradient(145deg, rgba(61, 52, 40, 0.95), rgba(30, 24, 16, 0.98));
+  border: 1px solid var(--border-copper);
+  border-radius: var(--radius-soft);
+  min-height: 360px;
+  box-shadow: var(--shadow-warm);
+}
+
+.analytics-folio::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(107, 175, 123, 0.2);
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+.analytics-folio__title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  margin: 0 0 var(--space-sm);
+  color: var(--brass-light);
+}
+
+.analytics-folio__chart {
+  position: relative;
+  height: 280px;
+}
+
+.analytics-folio canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@media (max-width: 900px) {
+  .analytics-folio-spread { grid-template-columns: 1fr; }
+}

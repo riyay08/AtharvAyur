@@ -1,0 +1,87 @@
+@import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&family=Mulish:wght@300;400;500;600&family=Noto+Serif+Grantha&display=swap');
+
+:root {
+  /* Herbal pigments — full saturation */
+  --turmeric-gold: #E8B923;
+  --brass-light: #C9A84C;
+  --brass-deep: #8B6914;
+  --copper-bright: #C87533;
+  --copper-dark: #7A4A2E;
+  --saffron-ember: #E8743B;
+  --rose-petal: #D4A090;
+  --rose-deep: #9E5A6B;
+  --tulsi-green: #4A7C59;
+  --tulsi-glow: #6BAF7B;
+  --neem-leaf: #2D5038;
+  --neem-mist: #3D6B4F;
+  --moss-wash: #5A6B52;
+
+  /* Dark apothecary base — NOT white */
+  --sandalwood-dark: #2A2218;
+  --sandalwood-mid: #3D3428;
+  --sandalwood-ivory: #E8DFD0;
+  --bark-charcoal: #141010;
+  --kohl-warm: #1A1410;
+  --manuscript-ink: #F5EDE0;
+  --manuscript-muted: #B8A898;
+  --ivory-ink: #FFF8F0;
+  --peacock-teal: #2A8A8A;
+  --mineral-indigo: #2E4057;
+
+  --turmeric-rgb: 232, 185, 35;
+  --saffron-rgb: 232, 116, 59;
+  --tulsi-rgb: 74, 124, 89;
+  --rose-rgb: 212, 160, 144;
+  --copper-rgb: 200, 117, 51;
+
+  --bg-page: var(--kohl-warm);
+  --bg-panel: linear-gradient(145deg, rgba(61, 52, 40, 0.95), rgba(30, 24, 16, 0.98));
+  --bg-panel-solid: #2e2720;
+  --text-primary: var(--manuscript-ink);
+  --text-muted: var(--manuscript-muted);
+  --text-on-dark: var(--ivory-ink);
+  --accent: var(--turmeric-gold);
+  --accent-alt: var(--tulsi-glow);
+  --border-copper: rgba(200, 117, 51, 0.55);
+  --border-brass: rgba(201, 168, 76, 0.4);
+  --shadow-warm: 0 16px 48px rgba(0, 0, 0, 0.45);
+  --glow-gold: 0 0 40px rgba(232, 185, 35, 0.25);
+  --glow-tulsi: 0 0 35px rgba(107, 175, 123, 0.2);
+  --glow-rose: 0 0 30px rgba(212, 160, 144, 0.15);
+
+  --font-display: 'Crimson Pro', Georgia, serif;
+  --font-body: 'Mulish', system-ui, sans-serif;
+  --font-grantha: 'Noto Serif Grantha', serif;
+
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: 4rem;
+  --space-2xl: 6rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 0.35s;
+  --duration-med: 0.6s;
+  --duration-slow: 1.2s;
+
+  --nav-height: 4rem;
+  --max-content: 1280px;
+  --radius-soft: 6px;
+  --radius-disc: 50%;
+  --radius-frame: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-med: 0.01ms;
+    --duration-slow: 0.01ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

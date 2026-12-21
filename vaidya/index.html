@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Vaidya — premium Ayurvedic wellness dashboard by AtharvAyur" />
+  <title>Overview — Vaidya</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/atmosphere.css" />
+  <link rel="stylesheet" href="css/pages/overview.css" />
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true">
+    <canvas class="atmosphere__canvas"></canvas>
+    <div class="atmosphere__vine"></div>
+    <div class="atmosphere__orb atmosphere__orb--gold"></div>
+    <div class="atmosphere__orb atmosphere__orb--tulsi"></div>
+    <div class="atmosphere__orb atmosphere__orb--rose"></div>
+    <div class="atmosphere__orb atmosphere__orb--copper"></div>
+  </div>
+  <header class="vaidya-nav">
+    <a href="index.html" class="vaidya-nav__brand">Vaidya</a>
+    <nav aria-label="Main">
+      <ul class="vaidya-nav__links">
+        <li><a href="index.html" class="vaidya-nav__link is-active">Overview</a></li>
+        <li><a href="daily-pulse.html" class="vaidya-nav__link">Daily Pulse</a></li>
+        <li><a href="regimen.html" class="vaidya-nav__link">My Regimen</a></li>
+        <li><a href="consult.html" class="vaidya-nav__link">AI Consult</a></li>
+        <li><a href="analytics.html" class="vaidya-nav__link">Progress Analytics</a></li>
+        <li><a href="profile.html" class="vaidya-nav__link">Profile</a></li>
+      </ul>
+    </nav>
+    <button type="button" class="vaidya-nav__toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+  </header>
+
+  <div class="vaidya-drawer__overlay" hidden></div>
+  <aside class="vaidya-drawer" aria-hidden="true" aria-label="Mobile navigation">
+    <ul class="vaidya-drawer__links">
+      <li><a href="index.html" class="vaidya-drawer__link is-active">Overview</a></li>
+      <li><a href="daily-pulse.html" class="vaidya-drawer__link">Daily Pulse</a></li>
+      <li><a href="regimen.html" class="vaidya-drawer__link">My Regimen</a></li>
+      <li><a href="consult.html" class="vaidya-drawer__link">AI Consult</a></li>
+      <li><a href="analytics.html" class="vaidya-drawer__link">Progress Analytics</a></li>
+      <li><a href="profile.html" class="vaidya-drawer__link">Profile</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <section class="overview-greeting" data-entrance="rack-focus">
+      <div class="overview-greeting__inner">
+        <div>
+          <h1 class="overview-greeting__title"><span id="greeting-word">Good Evening</span>, <span id="user-name">Riya</span></h1>
+          <p class="overview-greeting__meta" id="current-date"></p>
+        </div>
+        <p class="overview-greeting__insight" id="ai-insight">Loading your daily wellness insight…</p>
+      </div>
+    </section>
+
+    <section class="overview-mandala" aria-label="Biological balance">
+      <div class="overview-mandala__glow" aria-hidden="true"></div>
+      <div class="overview-mandala__stage immersive-vault brass-shimmer">
+        <div class="vault-rings" aria-hidden="true">
+          <div class="vault-ring vault-ring--1"></div>
+          <div class="vault-ring vault-ring--2"></div>
+          <div class="vault-ring vault-ring--3"></div>
+        </div>
+        <div class="vault-fog" aria-hidden="true"></div>
+        <div class="vault-sparks" aria-hidden="true"></div>
+
+        <article class="overview-satellite overview-satellite--sleep vaidya-panel" data-entrance="stagger">
+          <p class="overview-satellite__label"><span class="herb-icon">🌙</span> Sleep efficiency</p>
+          <p class="overview-satellite__value">87%</p>
+          <p class="overview-satellite__sub">↑ 8% this week</p>
+        </article>
+
+        <div class="overview-mandala__embed-wrap vaidya-botanical-frame" data-entrance="iris-in" id="mandala-tilt">
+          <div class="overview-mandala__embed">
+            <div class="bio-orb-scene" role="img" aria-label="Interactive biological balance chart">
+              <div class="bio-orb" aria-hidden="true"></div>
+              <p class="bio-orb-scene__label">Biological Balance</p>
+              <p class="bio-orb-scene__hint">Spline WebGL embed · replace with your scene</p>
+            </div>
+          </div>
+        </div>
+
+        <article class="overview-satellite overview-satellite--hydration vaidya-panel" data-entrance="stagger">
+          <p class="overview-satellite__label"><span class="herb-icon">💧</span> Hydration</p>
+          <p class="overview-satellite__value">6/10</p>
+          <p class="overview-satellite__sub">2 below target</p>
+        </article>
+
+        <article class="overview-satellite overview-satellite--balance vaidya-panel" data-entrance="stagger">
+          <p class="overview-satellite__label"><span class="herb-icon">⚖</span> Biological balance</p>
+          <p class="overview-satellite__value">Balanced</p>
+          <p class="overview-satellite__sub">Pitta · moderate</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="overview-schedule vaidya-section">
+      <h2 class="overview-schedule__title">Upcoming schedule</h2>
+      <div class="overview-schedule__track" data-entrance="curtain">
+        <article class="overview-schedule__item">
+          <time datetime="2026-07-20T07:00">Tomorrow · 7:00 AM</time>
+          <h3><a href="regimen.html">Abhyanga self-massage</a></h3>
+          <span class="overview-schedule__tag">Ayurvedic therapy</span>
+        </article>
+        <article class="overview-schedule__item">
+          <time datetime="2026-07-20T08:30">Tomorrow · 8:30 AM</time>
+          <h3><a href="regimen.html">Surya Namaskar sequence</a></h3>
+          <span class="overview-schedule__tag">Yoga</span>
+        </article>
+        <article class="overview-schedule__item">
+          <time datetime="2026-07-21T14:00">Mon · 2:00 PM</time>
+          <h3><a href="consult.html">Vaidya AI consultation</a></h3>
+          <span class="overview-schedule__tag">Consultation</span>
+        </article>
+        <article class="overview-schedule__item">
+          <time datetime="2026-07-22T18:00">Tue · 6:00 PM</time>
+          <h3><a href="regimen.html">Shirodhara prep ritual</a></h3>
+          <span class="overview-schedule__tag">Ayurvedic therapy</span>
+        </article>
+      </div>
+    </section>
+
+    <div class="overview-breath" aria-hidden="true"></div>
+  </main>
+
+  <script src="js/global.js"></script>
+  <script src="js/atmosphere.js"></script>
+  <script src="js/overview.js"></script>
+</body>
+</html>

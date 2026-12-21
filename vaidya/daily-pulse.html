@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Pulse — Vaidya</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/atmosphere.css" />
+  <link rel="stylesheet" href="css/pages/daily-pulse.css" />
+</head>
+<body class="pulse-page">
+  <div class="atmosphere" aria-hidden="true">
+    <canvas class="atmosphere__canvas"></canvas>
+    <div class="atmosphere__vine"></div>
+    <div class="atmosphere__orb atmosphere__orb--tulsi"></div>
+    <div class="atmosphere__orb atmosphere__orb--gold"></div>
+    <div class="atmosphere__orb atmosphere__orb--copper"></div>
+  </div>
+  <header class="vaidya-nav">
+    <a href="index.html" class="vaidya-nav__brand">Vaidya</a>
+    <nav aria-label="Main">
+      <ul class="vaidya-nav__links">
+        <li><a href="index.html" class="vaidya-nav__link">Overview</a></li>
+        <li><a href="daily-pulse.html" class="vaidya-nav__link is-active">Daily Pulse</a></li>
+        <li><a href="regimen.html" class="vaidya-nav__link">My Regimen</a></li>
+        <li><a href="consult.html" class="vaidya-nav__link">AI Consult</a></li>
+        <li><a href="analytics.html" class="vaidya-nav__link">Progress Analytics</a></li>
+        <li><a href="profile.html" class="vaidya-nav__link">Profile</a></li>
+      </ul>
+    </nav>
+    <button type="button" class="vaidya-nav__toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+  </header>
+
+  <div class="vaidya-drawer__overlay" hidden></div>
+  <aside class="vaidya-drawer" aria-hidden="true">
+    <ul class="vaidya-drawer__links">
+      <li><a href="index.html" class="vaidya-drawer__link">Overview</a></li>
+      <li><a href="daily-pulse.html" class="vaidya-drawer__link is-active">Daily Pulse</a></li>
+      <li><a href="regimen.html" class="vaidya-drawer__link">My Regimen</a></li>
+      <li><a href="consult.html" class="vaidya-drawer__link">AI Consult</a></li>
+      <li><a href="analytics.html" class="vaidya-drawer__link">Progress Analytics</a></li>
+      <li><a href="profile.html" class="vaidya-drawer__link">Profile</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <header class="pulse-header">
+      <h1 class="vaidya-page-title">Daily Pulse</h1>
+      <p class="vaidya-page-sub">Your morning check-in ritual</p>
+    </header>
+
+    <section class="pulse-altar" aria-label="Medical animation">
+      <div class="pulse-altar__frame vaidya-botanical-frame immersive-vault" data-entrance="rack-focus">
+        <div class="vault-fog" aria-hidden="true"></div>
+        <div class="bio-orb-scene">
+          <div class="bio-orb" style="width:100px;height:100px;"></div>
+          <p class="bio-orb-scene__label">Daily Ritual · Prana Flow</p>
+          <p class="bio-orb-scene__hint">Looping 3D animation embed</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pulse-ritual vaidya-section" aria-labelledby="pulse-ritual-heading">
+      <header class="pulse-ritual__header" data-entrance="slide-left">
+        <h2 id="pulse-ritual-heading" class="pulse-ritual__title">
+          <span class="pulse-ritual__title-main">Daily Ritual</span>
+          <span class="pulse-ritual__title-sep" aria-hidden="true">/</span>
+          Quick check-in
+        </h2>
+        <p class="pulse-form__hint">Under 15 seconds — tap a day, tap your state, done.</p>
+      </header>
+
+      <div class="pulse-history-block">
+        <div class="pulse-history" role="group" aria-label="Last 7 days">
+          <button type="button" class="pulse-history__disc" data-entrance="stagger"></button>
+          <button type="button" class="pulse-history__disc" data-entrance="stagger"></button>
+          <button type="button" class="pulse-history__disc" data-entrance="stagger"></button>
+          <button type="button" class="pulse-history__disc" data-entrance="stagger"></button>
+          <button type="button" class="pulse-history__disc" data-entrance="stagger"></button>
+          <button type="button" class="pulse-history__disc" data-entrance="stagger"></button>
+          <button type="button" class="pulse-history__disc" data-entrance="stagger"></button>
+        </div>
+        <p class="pulse-editing-label" id="pulse-editing-label" aria-live="polite">Editing today</p>
+      </div>
+
+      <form class="pulse-form pulse-form__grid" data-entrance="stagger" aria-label="Daily ritual check-in" onsubmit="return false;">
+        <!-- Sleep -->
+        <div class="pulse-tracker pulse-tracker--full">
+          <p class="pulse-tracker__label">Sleep</p>
+          <div class="pulse-toggle-row" data-jar-group="sleep" role="group" aria-label="Sleep quality">
+            <button type="button" class="pulse-toggle" data-value="Heavy">
+              <svg class="pulse-toggle__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a7 7 0 100 14 9 9 0 010-14zm0 2a5 5 0 015 5c0 2.2-1.4 4.1-3.4 4.8A7 7 0 0112 5z"/></svg>
+              <span>Heavy</span>
+            </button>
+            <button type="button" class="pulse-toggle" data-value="Restless">
+              <svg class="pulse-toggle__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17h2v-4H3v4zm4 0h2V7H7v10zm4 0h2v-6h-2v6zm4 0h2V3h-2v14zm4 0h2v-8h-2v8z"/></svg>
+              <span>Restless</span>
+            </button>
+            <button type="button" class="pulse-toggle" data-value="Refreshed">
+              <svg class="pulse-toggle__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.8 1.42-1.42zM1 10.5h2.5v2H1v-2zm10-5.5h2v2.5h-2V5zm7.44 1.05l1.41-1.41-1.79-1.8-1.41 1.41 1.79 1.8zM17 10.5h2.5v2H17v-2zm-5 8.66l-1.79 1.8 1.41 1.41 1.8-1.79-1.42-1.42zM11 17v2.5h2V17h-2zm6.24-1.16l1.8 1.79 1.41-1.41-1.79-1.8-1.42 1.42z"/></svg>
+              <span>Refreshed</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Digestion -->
+        <div class="pulse-tracker pulse-tracker--full">
+          <p class="pulse-tracker__label">Digestion</p>
+          <div class="pulse-toggle-row" data-jar-group="digestion" role="group" aria-label="Digestion">
+            <button type="button" class="pulse-toggle" data-value="Bloated">
+              <svg class="pulse-toggle__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M8 12h8v2H8z"/></svg>
+              <span>Bloated</span>
+            </button>
+            <button type="button" class="pulse-toggle" data-value="Acidic">
+              <svg class="pulse-toggle__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2L2 19h20L12 2zm0 4.5L18 17H6l6-10.5zM11 10h2v4h-2v-4zm0 5h2v2h-2v-2z"/></svg>
+              <span>Acidic</span>
+            </button>
+            <button type="button" class="pulse-toggle" data-value="Calm">
+              <svg class="pulse-toggle__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21c4.4 0 8-3.6 8-8s-3.6-8-8-8-8 3.6-8 8 3.6 8 8 8zm-1-13h2v6h-2V8zm0 8h2v2h-2v-2z"/></svg>
+              <span>Calm</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Energy -->
+        <div class="pulse-tracker pulse-tracker--full">
+          <p class="pulse-tracker__label">Energy — <span class="pulse-slider-value" id="pulse-energy-value">Grounded</span></p>
+          <div class="pulse-slider-wrap">
+            <input type="range" class="pulse-slider" id="pulse-energy-slider" min="0" max="2" step="1" value="1" aria-valuetext="Grounded" aria-labelledby="pulse-energy-value" />
+            <div class="pulse-slider-labels">
+              <span class="pulse-slider-labels__item pulse-slider-labels__item--left">Wired</span>
+              <span class="pulse-slider-labels__item pulse-slider-labels__item--center">Grounded</span>
+              <span class="pulse-slider-labels__item pulse-slider-labels__item--right">Sluggish</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Movement -->
+        <div class="pulse-tracker pulse-tracker--full">
+          <p class="pulse-tracker__label">Movement</p>
+          <div class="pulse-toggle-row" data-jar-group="movement" role="group" aria-label="Movement">
+            <button type="button" class="pulse-toggle" data-value="Rest">
+              <svg class="pulse-toggle__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10h16v2H4v-2zm0 4h10v2H4v-2z"/></svg>
+              <span>Rest</span>
+            </button>
+            <button type="button" class="pulse-toggle" data-value="Light">
+              <svg class="pulse-toggle__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3 4.5L7 22h2l1.5-5h3L15 22h2l-3.5-12h-3z"/></svg>
+              <span>Light</span>
+            </button>
+            <button type="button" class="pulse-toggle" data-value="Sweat">
+              <svg class="pulse-toggle__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c-1.5 3-4 5.5-4 8a4 4 0 008 0c0-2.5-2.5-5-4-8zm0 18a6 6 0 010-12 6 6 0 010 12z"/></svg>
+              <span>Sweat</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hydration -->
+        <div class="pulse-tracker pulse-tracker--full">
+          <p class="pulse-tracker__label">Hydration</p>
+          <div class="pulse-hydration">
+            <div class="pulse-hydration__drops" role="group" aria-label="Glasses of water">
+              <button type="button" class="pulse-hydration__drop" data-glass="1" aria-label="1 glass">
+                <svg viewBox="0 0 24 32" aria-hidden="true"><path class="pulse-drop-shape" d="M12 2C8 10 4 14 4 20a8 8 0 0016 0c0-6-4-10-8-18z"/></svg>
+              </button>
+              <button type="button" class="pulse-hydration__drop" data-glass="2" aria-label="2 glasses">
+                <svg viewBox="0 0 24 32" aria-hidden="true"><path class="pulse-drop-shape" d="M12 2C8 10 4 14 4 20a8 8 0 0016 0c0-6-4-10-8-18z"/></svg>
+              </button>
+              <button type="button" class="pulse-hydration__drop" data-glass="3" aria-label="3 glasses">
+                <svg viewBox="0 0 24 32" aria-hidden="true"><path class="pulse-drop-shape" d="M12 2C8 10 4 14 4 20a8 8 0 0016 0c0-6-4-10-8-18z"/></svg>
+              </button>
+              <button type="button" class="pulse-hydration__drop" data-glass="4" aria-label="4 glasses">
+                <svg viewBox="0 0 24 32" aria-hidden="true"><path class="pulse-drop-shape" d="M12 2C8 10 4 14 4 20a8 8 0 0016 0c0-6-4-10-8-18z"/></svg>
+              </button>
+              <button type="button" class="pulse-hydration__drop" data-glass="5" aria-label="5 glasses">
+                <svg viewBox="0 0 24 32" aria-hidden="true"><path class="pulse-drop-shape" d="M12 2C8 10 4 14 4 20a8 8 0 0016 0c0-6-4-10-8-18z"/></svg>
+              </button>
+              <button type="button" class="pulse-hydration__drop" data-glass="6" aria-label="6 glasses">
+                <svg viewBox="0 0 24 32" aria-hidden="true"><path class="pulse-drop-shape" d="M12 2C8 10 4 14 4 20a8 8 0 0016 0c0-6-4-10-8-18z"/></svg>
+              </button>
+              <button type="button" class="pulse-hydration__drop" data-glass="7" aria-label="7 glasses">
+                <svg viewBox="0 0 24 32" aria-hidden="true"><path class="pulse-drop-shape" d="M12 2C8 10 4 14 4 20a8 8 0 0016 0c0-6-4-10-8-18z"/></svg>
+              </button>
+              <button type="button" class="pulse-hydration__drop" data-glass="8" aria-label="8 glasses">
+                <svg viewBox="0 0 24 32" aria-hidden="true"><path class="pulse-drop-shape" d="M12 2C8 10 4 14 4 20a8 8 0 0016 0c0-6-4-10-8-18z"/></svg>
+              </button>
+              <button type="button" class="pulse-hydration__drop" data-glass="9" aria-label="9 glasses">
+                <svg viewBox="0 0 24 32" aria-hidden="true"><path class="pulse-drop-shape" d="M12 2C8 10 4 14 4 20a8 8 0 0016 0c0-6-4-10-8-18z"/></svg>
+              </button>
+              <button type="button" class="pulse-hydration__drop" data-glass="10" aria-label="10 glasses">
+                <svg viewBox="0 0 24 32" aria-hidden="true"><path class="pulse-drop-shape" d="M12 2C8 10 4 14 4 20a8 8 0 0016 0c0-6-4-10-8-18z"/></svg>
+              </button>
+            </div>
+            <p class="pulse-hydration__counter" aria-live="polite">
+              <span class="pulse-hydration__count" id="pulse-hydration-count">0</span>
+              <span class="pulse-hydration__unit">glasses</span>
+            </p>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <div class="pulse-footer">
+      <button type="button" class="vaidya-btn vaidya-btn--primary pulse-submit">Log check-in</button>
+      <aside class="pulse-tip" data-entrance="stagger">
+        <p class="pulse-tip__label">Ayurvedic Tip of the Day</p>
+        <p class="pulse-tip__text" id="pulse-tip-text">Drink warm water upon waking to kindle Agni before breakfast.</p>
+      </aside>
+    </div>
+  </main>
+
+  <script src="js/global.js"></script>
+  <script src="js/atmosphere.js"></script>
+  <script src="js/daily-pulse.js"></script>
+</body>
+</html>

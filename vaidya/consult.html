@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Consult — Vaidya</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/pages/consult.css" />
+</head>
+<body class="consult-page">
+  <header class="vaidya-nav">
+    <a href="index.html" class="vaidya-nav__brand">Vaidya</a>
+    <nav aria-label="Main">
+      <ul class="vaidya-nav__links">
+        <li><a href="index.html" class="vaidya-nav__link">Overview</a></li>
+        <li><a href="daily-pulse.html" class="vaidya-nav__link">Daily Pulse</a></li>
+        <li><a href="regimen.html" class="vaidya-nav__link">My Regimen</a></li>
+        <li><a href="consult.html" class="vaidya-nav__link is-active">AI Consult</a></li>
+        <li><a href="analytics.html" class="vaidya-nav__link">Progress Analytics</a></li>
+        <li><a href="profile.html" class="vaidya-nav__link">Profile</a></li>
+      </ul>
+    </nav>
+    <button type="button" class="vaidya-nav__toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+  </header>
+
+  <div class="vaidya-drawer__overlay" hidden></div>
+  <aside class="vaidya-drawer" aria-hidden="true">
+    <ul class="vaidya-drawer__links">
+      <li><a href="index.html" class="vaidya-drawer__link">Overview</a></li>
+      <li><a href="daily-pulse.html" class="vaidya-drawer__link">Daily Pulse</a></li>
+      <li><a href="regimen.html" class="vaidya-drawer__link">My Regimen</a></li>
+      <li><a href="consult.html" class="vaidya-drawer__link is-active">AI Consult</a></li>
+      <li><a href="analytics.html" class="vaidya-drawer__link">Progress Analytics</a></li>
+      <li><a href="profile.html" class="vaidya-drawer__link">Profile</a></li>
+    </ul>
+  </aside>
+
+  <div class="consult-layout">
+    <div class="consult-main">
+      <section class="consult-chat" aria-label="AI consultation">
+        <button type="button" class="vaidya-btn consult-toggle-sessions">Past Sessions</button>
+        <div class="consult-chat__viewport">
+          <div class="consult-msg consult-msg--ai">Namaste, Riya. I am your Vaidya guide. How may I support your wellness today?</div>
+        </div>
+        <form class="consult-input-dock">
+          <label for="consult-input" class="sr-only">Message</label>
+          <input id="consult-input" type="text" placeholder="Ask about herbs, rituals, or your check-in data…" autocomplete="off" />
+          <button type="submit" class="vaidya-btn vaidya-btn--primary">Send</button>
+        </form>
+      </section>
+    </div>
+
+    <aside class="consult-sessions" aria-label="Past sessions">
+      <h2 class="consult-sessions__header">Past Sessions</h2>
+      <ul class="consult-sessions__list">
+        <li class="consult-sessions__item">
+          Sleep &amp; Vata routine
+          <span class="consult-sessions__date">July 17, 2026</span>
+          <button type="button" data-resume-session="s1">Resume Session</button>
+        </li>
+        <li class="consult-sessions__item">
+          Digestive fire support
+          <span class="consult-sessions__date">July 12, 2026</span>
+          <button type="button" data-resume-session="s2">Resume Session</button>
+        </li>
+        <li class="consult-sessions__item">
+          Hydration dinacharya
+          <span class="consult-sessions__date">July 5, 2026</span>
+          <button type="button" data-resume-session="s3">Resume Session</button>
+        </li>
+      </ul>
+    </aside>
+  </div>
+
+  <script src="js/global.js"></script>
+  <script src="js/atmosphere.js"></script>
+  <script src="js/consult.js"></script>
+</body>
+</html>

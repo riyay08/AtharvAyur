@@ -1,0 +1,91 @@
+.profile-bower {
+  text-align: center;
+  padding: var(--space-xl) var(--space-md) var(--space-lg);
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 20%, rgba(232, 185, 35, 0.12), transparent 55%),
+    radial-gradient(ellipse 40% 30% at 50% 80%, rgba(107, 175, 123, 0.08), transparent 50%);
+}
+
+.profile-avatar {
+  width: 150px;
+  height: 150px;
+  margin: 0 auto var(--space-md);
+  border-radius: var(--radius-disc);
+  border: 3px solid var(--copper-bright);
+  box-shadow: 0 0 0 10px rgba(45, 80, 56, 0.25), var(--glow-gold);
+  object-fit: cover;
+  background: linear-gradient(135deg, rgba(45, 80, 56, 0.4), rgba(200, 117, 51, 0.2));
+}
+
+.profile-name {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  margin: 0 0 0.25rem;
+  color: var(--turmeric-gold);
+}
+
+.profile-meta {
+  color: var(--tulsi-glow);
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.profile-dosha {
+  font-family: var(--font-grantha);
+  font-size: 0.9375rem;
+  color: var(--rose-petal);
+  margin: var(--space-xs) 0 0;
+}
+
+.profile-scroll {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 var(--space-md) var(--space-md);
+  text-align: left;
+}
+
+.profile-scroll__title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  margin: 0 0 var(--space-sm);
+  padding-bottom: var(--space-xs);
+  border-bottom: 1px solid rgba(200, 117, 51, 0.35);
+  color: var(--brass-light);
+}
+
+.profile-scroll__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid rgba(200, 117, 51, 0.2);
+  cursor: pointer;
+  transition: color var(--duration-fast), padding-left var(--duration-fast);
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--manuscript-muted);
+  text-align: left;
+}
+
+.profile-scroll__row:hover {
+  color: var(--turmeric-gold);
+  padding-left: 0.35rem;
+}
+
+.profile-scroll__chev { color: var(--copper-bright); }
+
+.profile-actions {
+  max-width: 480px;
+  margin: var(--space-lg) auto 0;
+  padding: 0 var(--space-md) var(--space-xl);
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.profile-actions .vaidya-btn { flex: 1; min-width: 140px; text-align: center; }

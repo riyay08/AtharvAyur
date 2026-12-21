@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AtharvAyur — Prakriti Dashboard Prototype</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- GSAP + ScrollTrigger (classic scripts — attach to window) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <style>
+    /* ─── Design tokens ─────────────────────────────────────────────── */
+    :root {
+      --obsidian: #0a0a0c;
+      --cobalt-deep: #0d1a3a;
+      --cobalt-mid: #142952;
+      --cobalt-tile: #1a3366;
+      --glass-copper-top: rgba(93, 63, 46, 0.6);
+      --glass-copper-bot: rgba(93, 63, 46, 0.4);
+      --glass-stroke: rgba(255, 255, 255, 0.2);
+      --neon-cyan: #00f2fe;
+      --bio-magenta: #ff007f;
+      --panel-radius: clamp(40px, 5vw, 60px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: auto; }
+
+    body {
+      font-family: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+      background: var(--obsidian);
+      color: #f0f0f5;
+      overflow-x: hidden;
+    }
+
+    /* ─── Layer 0: cobalt mosaic tile background ──────────────────── */
+    /*
+      Seamless inline SVG mosaic — tiles cleanly at any viewport size.
+      Each "tile" is a rounded rect with a subtle inner highlight so the
+      repeat reads as physical cobalt glass, not a flat gradient.
+    */
+    .tile-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-color: var(--obsidian);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230A0A0C'/%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='%231A3366'/%3E%3Crect x='34' y='2' width='28' height='28' rx='4' fill='%23142852'/%3E%3Crect x='2' y='34' width='28' height='28' rx='4' fill='%23142852'/%3E%3Crect x='34' y='34' width='28' height='28' rx='4' fill='%231A3366'/%3E%3Crect x='4' y='4' width='24' height='24' rx='3' fill='none' stroke='%23204080' stroke-width='0.5' opacity='0.6'/%3E%3Crect x='36' y='4' width='24' height='24' rx='3' fill='none' stroke='%23204080' stroke-width='0.5' opacity='0.6'/%3E%3Crect x='4' y='36' width='24' height='24' rx='3' fill='none' stroke='%23204080' stroke-width='0.5' opacity='0.6'/%3E%3Crect x='36' y='36' width='24' height='24' rx='3' fill='none' stroke='%23204080' stroke-width='0.5' opacity='0.6'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 64px 64px;
+    }
+
+    /* ─── Layer 1: WebGL canvas — lives inside the orb column ─────── */
+    .glass-panel__orb {
+      position: relative;
+      min-height: clamp(320px, 42vw, 480px);
+      border-radius: clamp(24px, 3vw, 36px);
+      overflow: hidden;
+      /* subtle inner glow so the orb reads as sitting on the copper glass */
+      box-shadow:
+        inset 0 0 60px rgba(0, 242, 254, 0.06),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    #webgl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* ─── Layer 2: scrollable UI ───────────────────────────────────── */
+    .scroll-wrapper {
+      position: relative;
+      z-index: 2;
+      height: 300vh; /* generous scroll runway for ScrollTrigger */
+    }
+
+    .ui-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1rem, 4vw, 3rem);
+    }
+
+    /* ─── Glassmorphic core panel ─────────────────────────────────── */
+    .glass-panel {
+      width: min(1100px, 94vw);
+      min-height: min(560px, 78vh);
+      border-radius: var(--panel-radius);
+      border: 1px solid var(--glass-stroke);
+      background: linear-gradient(
+        145deg,
+        var(--glass-copper-top) 0%,
+        var(--glass-copper-bot) 100%
+      );
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+        0 32px 80px rgba(0, 0, 0, 0.55),
+        0 0 120px rgba(93, 63, 46, 0.15);
+      padding: clamp(2rem, 4vw, 3rem);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(1.5rem, 3vw, 2.5rem);
+      align-items: center;
+    }
+
+    /* Copy column — left side */
+    .glass-panel__copy {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      z-index: 1;
+    }
+
+    /* Orb column — right side; canvas fills this area on top of copper glass */
+    .glass-panel__orb-wrap {
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 768px) {
+      .glass-panel {
+        grid-template-columns: 1fr;
+      }
+      .glass-panel__orb-wrap {
+        order: -1; /* orb above copy on mobile */
+      }
+    }
+
+    .glass-panel__eyebrow {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .glass-panel__title {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      font-weight: 600;
+      line-height: 1.15;
+      background: linear-gradient(90deg, var(--neon-cyan), #fff, var(--bio-magenta));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .glass-panel__body {
+      font-size: 1rem;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.72);
+      max-width: 52ch;
+    }
+
+    .glass-panel__stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-top: auto;
+    }
+
+    .stat-chip {
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(0, 0, 0, 0.2);
+      padding: 1rem 1.25rem;
+    }
+
+    .stat-chip__label {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .stat-chip__value {
+      margin-top: 0.35rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--neon-cyan);
+    }
+
+    .scroll-hint {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.35);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; transform: translateX(-50%) translateY(0); }
+      50% { opacity: 0.7; transform: translateX(-50%) translateY(-4px); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Layer 0: tiled cobalt mosaic -->
+  <div class="tile-bg" aria-hidden="true"></div>
+
+  <!-- Layer 1: scrollable glass UI (orb canvas lives inside the panel) -->
+  <div class="scroll-wrapper">
+    <div class="ui-stage">
+      <article class="glass-panel">
+        <div class="glass-panel__copy">
+          <p class="glass-panel__eyebrow">AtharvAyur · Prakriti Dashboard</p>
+          <h1 class="glass-panel__title">Your constitutional blueprint, alive.</h1>
+          <p class="glass-panel__body">
+            Scroll to dissolve the Prakriti orb into stardust — then scroll back
+            to watch 10,000 particles re-weave into perfect balance.
+          </p>
+          <div class="glass-panel__stats">
+            <div class="stat-chip">
+              <p class="stat-chip__label">Dominant Dosha</p>
+              <p class="stat-chip__value">Vata</p>
+            </div>
+            <div class="stat-chip">
+              <p class="stat-chip__label">Agni</p>
+              <p class="stat-chip__value">Moderate</p>
+            </div>
+            <div class="stat-chip">
+              <p class="stat-chip__label">Ojas</p>
+              <p class="stat-chip__value">72%</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel__orb-wrap">
+          <div class="glass-panel__orb">
+            <canvas id="webgl-canvas"></canvas>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <p class="scroll-hint">Scroll to shatter the orb</p>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js";
+    /* ═══════════════════════════════════════════════════════════════════
+       THREE.JS + GSAP SCROLLTRIGGER PARTICLE SYSTEM
+       ═══════════════════════════════════════════════════════════════════
+
+       Architecture:
+         • 10 000 particles arranged on a unit sphere (Fibonacci lattice).
+         • Each particle stores a "home" position (on sphere) and an
+           "exploded" position (scattered cloud). Scroll progress t ∈ [0,1]
+           linearly interpolates between them:
+               P(t) = home + t · (exploded − home)
+         • A resting ripple (t ≈ 0) adds a sinusoidal normal displacement
+           so the outer shell breathes like fluid glass.
+         • GSAP ScrollTrigger drives t with scrub:1.5 for buttery inertia.
+    ═══════════════════════════════════════════════════════════════════ */
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* ─── Constants ─────────────────────────────────────────────────── */
+    const PARTICLE_COUNT = 10_000;
+    const SPHERE_RADIUS = 2.8;
+    const EXPLOSION_RADIUS = 14; // max scatter distance from origin
+    const CYAN = new THREE.Color("#00F2FE");
+    const MAGENTA = new THREE.Color("#FF007F");
+
+    /* ─── Renderer setup ────────────────────────────────────────────── */
+    const canvas = document.getElementById("webgl-canvas");
+    const orbHost = document.querySelector(".glass-panel__orb");
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+    camera.position.z = 7.5;
+
+    function resizeRenderer() {
+      const { width, height } = orbHost.getBoundingClientRect();
+      if (width < 1 || height < 1) return;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    }
+    resizeRenderer();
+
+    /* ─── Build particle buffers ──────────────────────────────────────
+       We use a Fibonacci sphere distribution so particles are evenly
+       spaced (no clumping at poles). For each particle i:
+
+         θ = arccos(1 − 2·(i+0.5)/N)        ← polar angle
+         φ = π·(1 + √5)·(i+0.5)             ← azimuth (golden angle)
+
+         home = (R·sinθ·cosφ, R·cosθ, R·sinθ·sinφ)
+
+       The "exploded" target pushes each particle outward along its
+       radial direction by a random distance in [0.6R_expl, R_expl],
+       plus a small random angular jitter so the cloud feels organic.
+    ─────────────────────────────────────────────────────────────────── */
+    const positions = new Float32Array(PARTICLE_COUNT * 3);
+    const colors = new Float32Array(PARTICLE_COUNT * 3);
+    const homePositions = new Float32Array(PARTICLE_COUNT * 3);
+    const explodedPositions = new Float32Array(PARTICLE_COUNT * 3);
+
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5)); // ≈ 2.399963…
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const y = 1 - (i + 0.5) * 2 / PARTICLE_COUNT; // y ∈ (−1, 1)
+      const radiusAtY = Math.sqrt(1 - y * y);
+      const theta = goldenAngle * i;
+
+      const x = Math.cos(theta) * radiusAtY;
+      const z = Math.sin(theta) * radiusAtY;
+
+      // Home position on sphere surface
+      const hx = x * SPHERE_RADIUS;
+      const hy = y * SPHERE_RADIUS;
+      const hz = z * SPHERE_RADIUS;
+
+      homePositions[i * 3] = hx;
+      homePositions[i * 3 + 1] = hy;
+      homePositions[i * 3 + 2] = hz;
+
+      // Exploded position: radial blast + jitter
+      const radialLen = Math.sqrt(hx * hx + hy * hy + hz * hz) || 1;
+      const nx = hx / radialLen;
+      const ny = hy / radialLen;
+      const nz = hz / radialLen;
+
+      const blastDist =
+        EXPLOSION_RADIUS * (0.55 + Math.random() * 0.45);
+      const jitter = 0.8 + Math.random() * 0.6;
+
+      explodedPositions[i * 3] = nx * blastDist * jitter + (Math.random() - 0.5) * 2;
+      explodedPositions[i * 3 + 1] = ny * blastDist * jitter + (Math.random() - 0.5) * 2;
+      explodedPositions[i * 3 + 2] = nz * blastDist * jitter + (Math.random() - 0.5) * 2;
+
+      // Initial render position = home
+      positions[i * 3] = hx;
+      positions[i * 3 + 1] = hy;
+      positions[i * 3 + 2] = hz;
+
+      // Random blend between cyan and magenta per particle
+      const mix = Math.random();
+      const col = new THREE.Color().lerpColors(CYAN, MAGENTA, mix);
+      colors[i * 3] = col.r;
+      colors[i * 3 + 1] = col.g;
+      colors[i * 3 + 2] = col.b;
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+
+    const material = new THREE.PointsMaterial({
+      size: 0.035,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+    });
+
+    const particleSystem = new THREE.Points(geometry, material);
+    scene.add(particleSystem);
+
+    /* ─── Scroll-driven interpolation state ───────────────────────────
+       scrollProgress (t) is driven by GSAP ScrollTrigger from 0 → 1 as
+       the user scrolls through the 300vh wrapper. Each frame we compute:
+
+         P_i = home_i + t · (exploded_i − home_i) + ripple_i · (1 − t)
+
+       The ripple term fades out as t → 1 so the cloud is clean at full blast.
+       When scrolling back up, t decreases and particles smoothly return.
+    ─────────────────────────────────────────────────────────────────── */
+    let scrollProgress = 0;
+    let time = 0;
+
+    gsap.to(
+      { value: 0 },
+      {
+        value: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".scroll-wrapper",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 1.5,
+          onUpdate: (self) => {
+            scrollProgress = self.progress;
+          },
+        },
+      }
+    );
+
+    /* ─── Per-frame update ──────────────────────────────────────────── */
+    function updateParticles(delta) {
+      time += delta;
+      const posAttr = geometry.attributes.position;
+      const arr = posAttr.array;
+
+      // Slow ambient spin while resting (attenuates as explosion progresses)
+      const spinSpeed = 0.15 * (1 - scrollProgress);
+      particleSystem.rotation.y += spinSpeed * delta;
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const i3 = i * 3;
+
+        const hx = homePositions[i3];
+        const hy = homePositions[i3 + 1];
+        const hz = homePositions[i3 + 2];
+
+        const ex = explodedPositions[i3];
+        const ey = explodedPositions[i3 + 1];
+        const ez = explodedPositions[i3 + 2];
+
+        /* Linear interpolation between home and exploded targets.
+           t=0 → perfect sphere; t=1 → full atmospheric cloud. */
+        let px = hx + scrollProgress * (ex - hx);
+        let py = hy + scrollProgress * (ey - hy);
+        let pz = hz + scrollProgress * (ez - hz);
+
+        /* Phase 2 ripple: sinusoidal normal displacement on the sphere shell.
+           Amplitude scales with radial distance so outer edge ripples more.
+           Fades to zero as scrollProgress → 1 (explosion takes over). */
+        const rippleStrength = (1 - scrollProgress) * 0.18;
+        if (rippleStrength > 0.001) {
+          const dist = Math.sqrt(hx * hx + hy * hy + hz * hz) || 1;
+          const nx = hx / dist;
+          const ny = hy / dist;
+          const nz = hz / dist;
+
+          // Multi-frequency sine waves keyed to particle index for organic motion
+          const phase = i * 0.013;
+          const ripple =
+            Math.sin(time * 1.4 + phase) * 0.6 +
+            Math.sin(time * 2.3 + phase * 1.7) * 0.4;
+
+          px += nx * ripple * rippleStrength * dist;
+          py += ny * ripple * rippleStrength * dist;
+          pz += nz * ripple * rippleStrength * dist;
+        }
+
+        arr[i3] = px;
+        arr[i3 + 1] = py;
+        arr[i3 + 2] = pz;
+      }
+
+      posAttr.needsUpdate = true;
+
+      /* Particle size shrinks slightly during explosion for depth illusion */
+      material.size = 0.035 + scrollProgress * 0.012;
+      material.opacity = 0.92 - scrollProgress * 0.25;
+    }
+
+    /* ─── Render loop ───────────────────────────────────────────────── */
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+      updateParticles(delta);
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    /* ─── Resize handler — tracks the orb column, not the full window ─ */
+    const resizeObserver = new ResizeObserver(resizeRenderer);
+    resizeObserver.observe(orbHost);
+    window.addEventListener("resize", resizeRenderer);
+  </script>
+</body>
+</html>

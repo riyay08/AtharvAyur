@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Regimen — Vaidya</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/atmosphere.css" />
+  <link rel="stylesheet" href="css/pages/regimen.css" />
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true">
+    <canvas class="atmosphere__canvas"></canvas>
+    <div class="atmosphere__vine"></div>
+    <div class="atmosphere__orb atmosphere__orb--gold"></div>
+    <div class="atmosphere__orb atmosphere__orb--copper"></div>
+  </div>
+  <header class="vaidya-nav">
+    <a href="index.html" class="vaidya-nav__brand">Vaidya</a>
+    <nav aria-label="Main">
+      <ul class="vaidya-nav__links">
+        <li><a href="index.html" class="vaidya-nav__link">Overview</a></li>
+        <li><a href="daily-pulse.html" class="vaidya-nav__link">Daily Pulse</a></li>
+        <li><a href="regimen.html" class="vaidya-nav__link is-active">My Regimen</a></li>
+        <li><a href="consult.html" class="vaidya-nav__link">AI Consult</a></li>
+        <li><a href="analytics.html" class="vaidya-nav__link">Progress Analytics</a></li>
+        <li><a href="profile.html" class="vaidya-nav__link">Profile</a></li>
+      </ul>
+    </nav>
+    <button type="button" class="vaidya-nav__toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+  </header>
+
+  <div class="vaidya-drawer__overlay" hidden></div>
+  <aside class="vaidya-drawer" aria-hidden="true">
+    <ul class="vaidya-drawer__links">
+      <li><a href="index.html" class="vaidya-drawer__link">Overview</a></li>
+      <li><a href="daily-pulse.html" class="vaidya-drawer__link">Daily Pulse</a></li>
+      <li><a href="regimen.html" class="vaidya-drawer__link is-active">My Regimen</a></li>
+      <li><a href="consult.html" class="vaidya-drawer__link">AI Consult</a></li>
+      <li><a href="analytics.html" class="vaidya-drawer__link">Progress Analytics</a></li>
+      <li><a href="profile.html" class="vaidya-drawer__link">Profile</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <header class="regimen-header" data-entrance="slide-left">
+      <h1 class="vaidya-page-title">My Regimen</h1>
+      <p class="vaidya-page-sub">Sunday, July 19 — prescribed therapies &amp; yoga</p>
+    </header>
+
+    <div class="regimen-list">
+      <div class="regimen-row" data-entrance="stagger" tabindex="0">
+        <div class="regimen-row__check" role="checkbox" aria-checked="false" tabindex="0"></div>
+        <img class="regimen-row__thumb" src="assets/herb-yoga.svg" alt="" width="48" height="48" />
+        <div class="regimen-row__meta">
+          <h2 class="regimen-row__title">Surya Namaskar — 12 rounds</h2>
+          <p class="regimen-row__time">7:00 AM · Yoga</p>
+        </div>
+        <span class="regimen-row__expand" aria-hidden="true">▼</span>
+      </div>
+      <div class="regimen-row__detail">
+        <p>Practice facing east in a ventilated space. Move slowly with breath — inhale on expansion, exhale on fold. Follow with two minutes of Shavasana.</p>
+      </div>
+
+      <div class="regimen-row" data-entrance="stagger" tabindex="0">
+        <div class="regimen-row__check" role="checkbox" aria-checked="false"></div>
+        <img class="regimen-row__thumb" src="assets/herb-oil.svg" alt="" width="48" height="48" />
+        <div class="regimen-row__meta">
+          <h2 class="regimen-row__title">Abhyanga — warm sesame oil</h2>
+          <p class="regimen-row__time">7:30 AM · Ayurvedic therapy</p>
+        </div>
+        <span class="regimen-row__expand" aria-hidden="true">▼</span>
+      </div>
+      <div class="regimen-row__detail">
+        <p>Warm oil to skin temperature. Massage limbs toward the heart for 10 minutes. Allow 5 minutes absorption before a warm shower.</p>
+      </div>
+
+      <div class="regimen-row" data-entrance="stagger" tabindex="0">
+        <div class="regimen-row__check is-done" role="checkbox" aria-checked="true"></div>
+        <img class="regimen-row__thumb" src="assets/herb-tea.svg" alt="" width="48" height="48" />
+        <div class="regimen-row__meta">
+          <h2 class="regimen-row__title">CCF tea — cumin, coriander, fennel</h2>
+          <p class="regimen-row__time">Before lunch · Herbal</p>
+        </div>
+        <span class="regimen-row__expand" aria-hidden="true">▼</span>
+      </div>
+      <div class="regimen-row__detail">
+        <p>Steep equal parts cumin, coriander, and fennel in hot water for 5 minutes. Sip slowly 20 minutes before your midday meal.</p>
+      </div>
+
+      <div class="regimen-row" data-entrance="stagger" tabindex="0">
+        <div class="regimen-row__check" role="checkbox" aria-checked="false"></div>
+        <img class="regimen-row__thumb" src="assets/herb-pranayama.svg" alt="" width="48" height="48" />
+        <div class="regimen-row__meta">
+          <h2 class="regimen-row__title">Nadi Shodhana — alternate nostril</h2>
+          <p class="regimen-row__time">6:00 PM · Pranayama</p>
+        </div>
+        <span class="regimen-row__expand" aria-hidden="true">▼</span>
+      </div>
+      <div class="regimen-row__detail">
+        <p>Sit comfortably. Close right nostril, inhale left; close left, exhale right. Continue for 5–7 minutes to balance Ida and Pingala.</p>
+      </div>
+
+      <div class="regimen-row" data-entrance="stagger" tabindex="0">
+        <div class="regimen-row__check" role="checkbox" aria-checked="false"></div>
+        <img class="regimen-row__thumb" src="assets/herb-night.svg" alt="" width="48" height="48" />
+        <div class="regimen-row__meta">
+          <h2 class="regimen-row__title">Triphala — evening dose</h2>
+          <p class="regimen-row__time">9:00 PM · Herbal supplement</p>
+        </div>
+        <span class="regimen-row__expand" aria-hidden="true">▼</span>
+      </div>
+      <div class="regimen-row__detail">
+        <p>Take ½ teaspoon Triphala powder with warm water. Best taken after dinner, at least 30 minutes before sleep.</p>
+      </div>
+    </div>
+
+    <div class="regimen-breath" aria-hidden="true"></div>
+  </main>
+
+  <script src="js/global.js"></script>
+  <script src="js/atmosphere.js"></script>
+  <script src="js/regimen.js"></script>
+</body>
+</html>

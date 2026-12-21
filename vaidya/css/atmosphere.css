@@ -1,0 +1,224 @@
+/* Atmospheric layers — botanical apothecary immersion */
+
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.atmosphere__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.7;
+}
+
+.atmosphere__orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  animation: orbDrift var(--orb-dur, 18s) ease-in-out infinite alternate;
+}
+
+.atmosphere__orb--gold {
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(var(--turmeric-rgb), 0.22), transparent 70%);
+  top: -8%;
+  left: 15%;
+  --orb-dur: 22s;
+}
+
+.atmosphere__orb--tulsi {
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(var(--tulsi-rgb), 0.18), transparent 70%);
+  bottom: 10%;
+  right: 5%;
+  --orb-dur: 26s;
+  animation-delay: -8s;
+}
+
+.atmosphere__orb--rose {
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(var(--rose-rgb), 0.14), transparent 70%);
+  top: 40%;
+  right: 25%;
+  --orb-dur: 20s;
+  animation-delay: -4s;
+}
+
+.atmosphere__orb--copper {
+  width: 250px;
+  height: 250px;
+  background: radial-gradient(circle, rgba(var(--copper-rgb), 0.12), transparent 70%);
+  bottom: 30%;
+  left: 8%;
+  --orb-dur: 24s;
+  animation-delay: -12s;
+}
+
+@keyframes orbDrift {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(30px, -20px) scale(1.08); }
+}
+
+.atmosphere__vine {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M60 10 Q90 40 60 70 Q30 40 60 10 M60 70 Q75 90 60 110' fill='none' stroke='%236BAF7B' stroke-width='1.5'/%3E%3Ccircle cx='60' cy='10' r='3' fill='%23E8B923'/%3E%3C/svg%3E");
+  background-size: 120px 120px;
+}
+
+body > main,
+body > .consult-layout {
+  position: relative;
+  z-index: 1;
+}
+
+.immersive-vault {
+  position: relative;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+.vault-rings {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  z-index: 0;
+  transition: transform 0.15s ease-out;
+}
+
+.vault-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  border: 1px solid;
+  transform: translate(-50%, -50%) rotateX(72deg);
+  animation: vaultSpin var(--spin-dur, 24s) linear infinite;
+}
+
+.vault-ring--1 {
+  width: 110%;
+  height: 110%;
+  border-color: rgba(232, 185, 35, 0.35);
+  box-shadow: 0 0 20px rgba(232, 185, 35, 0.1);
+  --spin-dur: 30s;
+}
+
+.vault-ring--2 {
+  width: 95%;
+  height: 95%;
+  border-color: rgba(200, 117, 51, 0.3);
+  --spin-dur: 22s;
+  animation-direction: reverse;
+}
+
+.vault-ring--3 {
+  width: 125%;
+  height: 125%;
+  border-color: rgba(107, 175, 123, 0.25);
+  --spin-dur: 36s;
+  transform: translate(-50%, -50%) rotateX(68deg) rotateZ(30deg);
+}
+
+@keyframes vaultSpin {
+  from { transform: translate(-50%, -50%) rotateX(72deg) rotateZ(0deg); }
+  to { transform: translate(-50%, -50%) rotateX(72deg) rotateZ(360deg); }
+}
+
+.vault-fog {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 50%, rgba(107, 175, 123, 0.12), transparent 60%),
+    radial-gradient(ellipse 80% 60% at 50% 60%, rgba(232, 185, 35, 0.08), transparent 55%);
+  animation: fogPulse 8s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes fogPulse {
+  0% { opacity: 0.6; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.03); }
+}
+
+.vault-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.vault-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--turmeric-gold);
+  box-shadow: 0 0 8px var(--turmeric-gold);
+  animation: sparkFloat var(--spark-dur, 4s) ease-in-out infinite;
+  opacity: 0;
+}
+
+@keyframes sparkFloat {
+  0%, 100% { opacity: 0; transform: translateY(0) scale(0.5); }
+  50% { opacity: 0.8; transform: translateY(-20px) scale(1); }
+}
+
+.vaidya-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-copper);
+  box-shadow: var(--shadow-warm), inset 0 1px 0 rgba(201, 168, 76, 0.12);
+  border-radius: var(--radius-soft);
+  position: relative;
+  overflow: hidden;
+}
+
+.vaidya-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(232, 185, 35, 0.06) 0%, transparent 40%, rgba(107, 175, 123, 0.04) 100%);
+  pointer-events: none;
+}
+
+.brass-shimmer { position: relative; }
+
+.brass-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(232, 185, 35, 0.1), transparent);
+  animation: brassSweep 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes brassSweep {
+  0%, 100% { left: -100%; }
+  50% { left: 150%; }
+}
+
+.herb-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  background: rgba(45, 80, 56, 0.5);
+  border: 1px solid rgba(107, 175, 123, 0.35);
+}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile — Vaidya</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/atmosphere.css" />
+  <link rel="stylesheet" href="css/pages/profile.css" />
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true">
+    <canvas class="atmosphere__canvas"></canvas>
+    <div class="atmosphere__orb atmosphere__orb--rose"></div>
+    <div class="atmosphere__orb atmosphere__orb--gold"></div>
+  </div>
+  <header class="vaidya-nav">
+    <a href="index.html" class="vaidya-nav__brand">Vaidya</a>
+    <nav aria-label="Main">
+      <ul class="vaidya-nav__links">
+        <li><a href="index.html" class="vaidya-nav__link">Overview</a></li>
+        <li><a href="daily-pulse.html" class="vaidya-nav__link">Daily Pulse</a></li>
+        <li><a href="regimen.html" class="vaidya-nav__link">My Regimen</a></li>
+        <li><a href="consult.html" class="vaidya-nav__link">AI Consult</a></li>
+        <li><a href="analytics.html" class="vaidya-nav__link">Progress Analytics</a></li>
+        <li><a href="profile.html" class="vaidya-nav__link is-active">Profile</a></li>
+      </ul>
+    </nav>
+    <button type="button" class="vaidya-nav__toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+  </header>
+
+  <div class="vaidya-drawer__overlay" hidden></div>
+  <aside class="vaidya-drawer" aria-hidden="true">
+    <ul class="vaidya-drawer__links">
+      <li><a href="index.html" class="vaidya-drawer__link">Overview</a></li>
+      <li><a href="daily-pulse.html" class="vaidya-drawer__link">Daily Pulse</a></li>
+      <li><a href="regimen.html" class="vaidya-drawer__link">My Regimen</a></li>
+      <li><a href="consult.html" class="vaidya-drawer__link">AI Consult</a></li>
+      <li><a href="analytics.html" class="vaidya-drawer__link">Progress Analytics</a></li>
+      <li><a href="profile.html" class="vaidya-drawer__link is-active">Profile</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <section class="profile-bower">
+      <img class="profile-avatar" data-entrance="scale-in" src="assets/avatar-placeholder.svg" alt="Riya's profile photo" width="140" height="140" />
+      <h1 class="profile-name">Riya</h1>
+      <p class="profile-meta">atharvayur.ai member</p>
+      <p class="profile-dosha">Pitta–Kapha constitution</p>
+    </section>
+
+    <section class="profile-scroll" aria-label="Account settings">
+      <h2 class="profile-scroll__title">Your constitution scroll</h2>
+      <button type="button" class="profile-scroll__row">Personal details <span class="profile-scroll__chev">→</span></button>
+      <button type="button" class="profile-scroll__row">Dosha &amp; baseline <span class="profile-scroll__chev">→</span></button>
+      <button type="button" class="profile-scroll__row">Notification preferences <span class="profile-scroll__chev">→</span></button>
+      <button type="button" class="profile-scroll__row">Connected devices <span class="profile-scroll__chev">→</span></button>
+      <button type="button" class="profile-scroll__row">Privacy &amp; data <span class="profile-scroll__chev">→</span></button>
+    </section>
+
+    <div class="profile-actions">
+      <button type="button" class="vaidya-btn vaidya-btn--primary">Save changes</button>
+      <button type="button" class="vaidya-btn">Sign out</button>
+    </div>
+  </main>
+
+  <script src="js/global.js"></script>
+  <script src="js/atmosphere.js"></script>
+</body>
+</html>
