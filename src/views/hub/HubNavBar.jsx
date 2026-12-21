@@ -86,7 +86,7 @@ export function HubNavBar({ active, onNavigate }) {
         >
           <div className="pf-drawer-content flex flex-col h-full p-5">
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
-              <span className="font-display text-xl text-[var(--bronze)]">Navigate</span>
+              <span className="font-display text-xl text-white">Navigate</span>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
@@ -104,7 +104,7 @@ export function HubNavBar({ active, onNavigate }) {
                   onClick={() => navigate(item.id)}
                   className={`pf-nav-item flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm transition-colors ${
                     active === item.id
-                      ? "text-[var(--bronze)] bg-white/10 border border-[var(--bronze)]/30"
+                      ? "text-white bg-white/10 border border-[var(--bronze)]/30"
                       : "text-[var(--ivory)]/85 hover:bg-white/8 border border-transparent"
                   }`}
                 >

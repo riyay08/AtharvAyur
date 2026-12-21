@@ -84,7 +84,7 @@ export function HubDashboard({ userId }) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <PanelGlass className="lg:col-span-2 min-h-[380px]" innerClassName="p-6 flex flex-col min-h-[380px]">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="font-display text-2xl text-[var(--bronze)]">Real-Time Dosha Balance</h2>
+            <h2 className="font-display text-2xl text-white">Real-Time Dosha Balance</h2>
             <span className="text-[10px] uppercase tracking-widest text-[var(--ivory)]/40">
               {rawScores ? "from your assessment" : "complete your assessment"}
             </span>

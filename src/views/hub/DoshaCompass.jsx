@@ -67,7 +67,7 @@ export function DoshaCompass({ vata, pitta, kapha }) {
       </svg>
       <div className="absolute bottom-0 flex gap-4 text-xs">
         <span className="flex items-center gap-1 text-[#DBD4CC]"><Wind className="w-3 h-3" /> Vata {vata}</span>
-        <span className="flex items-center gap-1 text-[#6F6251]"><Flame className="w-3 h-3" /> Pitta {pitta}</span>
+        <span className="flex items-center gap-1 text-[#EDEAE5]"><Flame className="w-3 h-3 text-[#A8977F]" /> Pitta {pitta}</span>
         <span className="flex items-center gap-1 text-[#EDEAE5]"><Leaf className="w-3 h-3" /> Kapha {kapha}</span>
       </div>
     </div>

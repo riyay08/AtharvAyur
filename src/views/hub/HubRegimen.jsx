@@ -120,7 +120,7 @@ export function HubRegimen({ userId }) {
       ) : rows.length === 0 ? (
         <Glass className="p-6 text-center">
           <p className="text-sm text-[var(--ivory)]/70">
-            No plan for today yet. Tap <span className="text-[var(--bronze)]">Generate plan</span> to build your weekly regimen.
+            No plan for today yet. Tap <span className="text-white font-medium">Generate plan</span> to build your weekly regimen.
           </p>
         </Glass>
       ) : (
