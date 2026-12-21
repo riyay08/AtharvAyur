@@ -10,6 +10,7 @@ from app.models.phone_otp import PhoneOtp
 from app.models.session_summary import SessionSummary
 from app.models.user import User
 from app.models.user_memory import UserMemory
+from app.models.webauthn_challenge import WebAuthnChallenge
 from app.models.webauthn_credential import WebAuthnCredential
 from app.models.weekly_plan import WeeklyPlan
 
@@ -24,6 +25,7 @@ __all__ = [
     "SessionSummary",
     "User",
     "UserMemory",
+    "WebAuthnChallenge",
     "WebAuthnCredential",
     "WeeklyPlan",
 ]

@@ -87,6 +87,9 @@ from app.infrastructure.db.repositories.user_memory_repository import (
     SqlAlchemyUserMemoryRepository,
 )
 from app.infrastructure.db.repositories.user_repository import SqlAlchemyUserRepository
+from app.infrastructure.db.repositories.webauthn_challenge_repository import (
+    SqlAlchemyWebAuthnChallengeRepository,
+)
 from app.infrastructure.db.repositories.webauthn_credential_repository import (
     SqlAlchemyWebAuthnCredentialRepository,
 )
@@ -246,6 +249,12 @@ def get_webauthn_repo(
     db: Session = Depends(get_db),
 ) -> SqlAlchemyWebAuthnCredentialRepository:
     return SqlAlchemyWebAuthnCredentialRepository(db)
+
+
+def get_webauthn_challenge_repo(
+    db: Session = Depends(get_db),
+) -> SqlAlchemyWebAuthnChallengeRepository:
+    return SqlAlchemyWebAuthnChallengeRepository(db)
 
 
 # ---------- Async repositories (v2.0 modules only) ----------
@@ -542,9 +551,17 @@ def make_start_passkey_registration(
     users: SqlAlchemyUserRepository = Depends(get_user_repo),
     credentials: SqlAlchemyWebAuthnCredentialRepository = Depends(get_webauthn_repo),
     webauthn: WebAuthnService = Depends(get_webauthn_service),
+    challenges: SqlAlchemyWebAuthnChallengeRepository = Depends(get_webauthn_challenge_repo),
+    clock: Clock = Depends(get_clock),
+    uow: SqlAlchemyUnitOfWork = Depends(get_uow),
 ) -> StartPasskeyRegistration:
     return StartPasskeyRegistration(
-        users=users, credentials=credentials, webauthn=webauthn
+        users=users,
+        credentials=credentials,
+        webauthn=webauthn,
+        challenges=challenges,
+        clock=clock,
+        uow=uow,
     )
 
 
@@ -552,6 +569,7 @@ def make_finish_passkey_registration(
     users: SqlAlchemyUserRepository = Depends(get_user_repo),
     credentials: SqlAlchemyWebAuthnCredentialRepository = Depends(get_webauthn_repo),
     webauthn: WebAuthnService = Depends(get_webauthn_service),
+    challenges: SqlAlchemyWebAuthnChallengeRepository = Depends(get_webauthn_challenge_repo),
     audit: SqlAlchemyAuditLogRepository = Depends(get_audit_repo),
     clock: Clock = Depends(get_clock),
     uow: SqlAlchemyUnitOfWork = Depends(get_uow),
@@ -560,6 +578,7 @@ def make_finish_passkey_registration(
         users=users,
         credentials=credentials,
         webauthn=webauthn,
+        challenges=challenges,
         audit=audit,
         clock=clock,
         uow=uow,
@@ -570,9 +589,17 @@ def make_start_passkey_login(
     users: SqlAlchemyUserRepository = Depends(get_user_repo),
     credentials: SqlAlchemyWebAuthnCredentialRepository = Depends(get_webauthn_repo),
     webauthn: WebAuthnService = Depends(get_webauthn_service),
+    challenges: SqlAlchemyWebAuthnChallengeRepository = Depends(get_webauthn_challenge_repo),
+    clock: Clock = Depends(get_clock),
+    uow: SqlAlchemyUnitOfWork = Depends(get_uow),
 ) -> StartPasskeyLogin:
     return StartPasskeyLogin(
-        users=users, credentials=credentials, webauthn=webauthn
+        users=users,
+        credentials=credentials,
+        webauthn=webauthn,
+        challenges=challenges,
+        clock=clock,
+        uow=uow,
     )
 
 
@@ -580,6 +607,7 @@ def make_finish_passkey_login(
     users: SqlAlchemyUserRepository = Depends(get_user_repo),
     credentials: SqlAlchemyWebAuthnCredentialRepository = Depends(get_webauthn_repo),
     webauthn: WebAuthnService = Depends(get_webauthn_service),
+    challenges: SqlAlchemyWebAuthnChallengeRepository = Depends(get_webauthn_challenge_repo),
     audit: SqlAlchemyAuditLogRepository = Depends(get_audit_repo),
     tokens: TokenService = Depends(get_token_service),
     clock: Clock = Depends(get_clock),
@@ -589,6 +617,7 @@ def make_finish_passkey_login(
         users=users,
         credentials=credentials,
         webauthn=webauthn,
+        challenges=challenges,
         audit=audit,
         tokens=tokens,
         clock=clock,

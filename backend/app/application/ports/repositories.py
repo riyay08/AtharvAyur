@@ -7,7 +7,7 @@ depend only on these Protocols; infrastructure supplies concrete SQLAlchemy impl
 from __future__ import annotations
 
 import uuid
-from datetime import date
+from datetime import date, datetime
 from typing import Protocol, Sequence
 
 from app.domain.entities import (
@@ -21,6 +21,7 @@ from app.domain.entities import (
     SessionSummary,
     User,
     UserMemory,
+    WebAuthnChallenge,
     WebAuthnCredential,
     WeeklyPlan,
 )
@@ -49,6 +50,22 @@ class WebAuthnCredentialRepository(Protocol):
     def get_by_credential_id(self, credential_id: bytes) -> WebAuthnCredential | None: ...
     def update(self, credential: WebAuthnCredential) -> WebAuthnCredential: ...
     def delete(self, credential_id: uuid.UUID) -> None: ...
+
+
+class WebAuthnChallengeRepository(Protocol):
+    """Server-side record of issued passkey challenges (single-use, short-lived)."""
+
+    def add(self, challenge: WebAuthnChallenge) -> WebAuthnChallenge: ...
+    def consume(
+        self,
+        *,
+        challenge: bytes,
+        purpose: str,
+        user_id: uuid.UUID | None,
+        now: datetime,
+    ) -> bool:
+        """Atomically delete the matching, unexpired challenge. True only if one was found."""
+        ...
 
 
 class HealthProfileRepository(Protocol):

@@ -40,6 +40,7 @@ from app.application.ports.repositories import (
     AuditLogRepository,
     PhoneOtpRepository,
     UserRepository,
+    WebAuthnChallengeRepository,
     WebAuthnCredentialRepository,
 )
 from app.application.ports.sms_sender import SmsSender
@@ -50,7 +51,8 @@ from app.application.use_cases._auth_helpers import (
     build_authenticated_view,
     build_session_view,
 )
-from app.domain.entities import PhoneOtp, User, WebAuthnCredential
+from app.domain.entities import PhoneOtp, User, WebAuthnChallenge, WebAuthnCredential
+from app.domain.entities.webauthn_challenge import PURPOSE_LOGIN, PURPOSE_REGISTER
 from app.domain.errors import (
     AuthConflictError,
     AuthenticationError,
@@ -63,6 +65,7 @@ from app.domain.value_objects import AuthProvider, Email, PhoneE164
 _OTP_TTL = timedelta(minutes=10)
 _OTP_MAX_ATTEMPTS = 5
 _MIN_PASSWORD_LEN = 8
+_PASSKEY_CHALLENGE_TTL = timedelta(minutes=5)
 
 
 def _hash_otp(code: str) -> str:
@@ -380,11 +383,62 @@ class SignInWithGoogle:
 # ---------- WebAuthn (passkeys) ----------
 
 
+def _remember_challenge(
+    *,
+    challenges: WebAuthnChallengeRepository,
+    clock: Clock,
+    challenge: bytes,
+    purpose: str,
+    user_id: uuid.UUID | None,
+    uow: UnitOfWork,
+) -> None:
+    now = clock.utc_now()
+    challenges.add(
+        WebAuthnChallenge(
+            id=uuid.uuid4(),
+            challenge=challenge,
+            purpose=purpose,
+            user_id=user_id,
+            expires_at=now + _PASSKEY_CHALLENGE_TTL,
+            created_at=now,
+        )
+    )
+    uow.commit()
+
+
+def _redeem_challenge(
+    *,
+    challenges: WebAuthnChallengeRepository,
+    clock: Clock,
+    challenge_b64: str,
+    purpose: str,
+    user_id: uuid.UUID | None,
+    uow: UnitOfWork,
+) -> bytes:
+    """Accept a browser-echoed challenge only if we issued it, for this purpose/user, and it
+    hasn't expired or been used. Burned (and committed) immediately, even if the signature
+    check then fails, so a challenge can never be retried."""
+    try:
+        raw = _b64url_decode(challenge_b64)
+    except Exception as exc:  # malformed base64
+        raise AuthenticationError("Passkey challenge is invalid or has expired.") from exc
+    ok = challenges.consume(
+        challenge=raw, purpose=purpose, user_id=user_id, now=clock.utc_now()
+    )
+    uow.commit()
+    if not ok:
+        raise AuthenticationError("Passkey challenge is invalid or has expired.")
+    return raw
+
+
 @dataclass(frozen=True, slots=True)
 class StartPasskeyRegistration:
     users: UserRepository
     credentials: WebAuthnCredentialRepository
     webauthn: WebAuthnService
+    challenges: WebAuthnChallengeRepository
+    clock: Clock
+    uow: UnitOfWork
 
     def execute(self, cmd: PasskeyRegisterStartInput) -> PasskeyChallengeView:
         user = self.users.get_by_id(cmd.user_id)
@@ -403,6 +457,14 @@ class StartPasskeyRegistration:
             user_display_name=display,
             existing_credential_ids=existing,
         )
+        _remember_challenge(
+            challenges=self.challenges,
+            clock=self.clock,
+            challenge=result.challenge,
+            purpose=PURPOSE_REGISTER,
+            user_id=user.id,
+            uow=self.uow,
+        )
         return PasskeyChallengeView(
             options=result.options,
             challenge_b64=_b64url(result.challenge),
@@ -414,6 +476,7 @@ class FinishPasskeyRegistration:
     users: UserRepository
     credentials: WebAuthnCredentialRepository
     webauthn: WebAuthnService
+    challenges: WebAuthnChallengeRepository
     audit: AuditLogRepository
     clock: Clock
     uow: UnitOfWork
@@ -423,8 +486,16 @@ class FinishPasskeyRegistration:
         if user is None:
             raise NotFoundError(f"User {cmd.user_id} not found.")
 
+        challenge = _redeem_challenge(
+            challenges=self.challenges,
+            clock=self.clock,
+            challenge_b64=cmd.challenge_b64,
+            purpose=PURPOSE_REGISTER,
+            user_id=user.id,
+            uow=self.uow,
+        )
         verified = self.webauthn.verify_registration(
-            challenge=_b64url_decode(cmd.challenge_b64),
+            challenge=challenge,
             response=cmd.response,
         )
         credential = WebAuthnCredential(
@@ -448,6 +519,9 @@ class StartPasskeyLogin:
     users: UserRepository
     credentials: WebAuthnCredentialRepository
     webauthn: WebAuthnService
+    challenges: WebAuthnChallengeRepository
+    clock: Clock
+    uow: UnitOfWork
 
     def execute(self, cmd: PasskeyLoginStartInput) -> PasskeyChallengeView:
         allowed: list[WebAuthnCredential] = []
@@ -459,6 +533,14 @@ class StartPasskeyLogin:
             if user is not None:
                 allowed = self.credentials.list_for_user(user.id)
         result = self.webauthn.begin_authentication(allowed_credentials=allowed)
+        _remember_challenge(
+            challenges=self.challenges,
+            clock=self.clock,
+            challenge=result.challenge,
+            purpose=PURPOSE_LOGIN,
+            user_id=None,
+            uow=self.uow,
+        )
         return PasskeyChallengeView(
             options=result.options,
             challenge_b64=_b64url(result.challenge),
@@ -470,12 +552,21 @@ class FinishPasskeyLogin:
     users: UserRepository
     credentials: WebAuthnCredentialRepository
     webauthn: WebAuthnService
+    challenges: WebAuthnChallengeRepository
     audit: AuditLogRepository
     tokens: TokenService
     clock: Clock
     uow: UnitOfWork
 
     def execute(self, cmd: PasskeyLoginFinishInput) -> AuthSessionView:
+        challenge = _redeem_challenge(
+            challenges=self.challenges,
+            clock=self.clock,
+            challenge_b64=cmd.challenge_b64,
+            purpose=PURPOSE_LOGIN,
+            user_id=None,
+            uow=self.uow,
+        )
         raw_cid = cmd.response.get("rawId") or cmd.response.get("id")
         if not isinstance(raw_cid, str):
             raise AuthenticationError("Passkey response missing credential id.")
@@ -485,7 +576,7 @@ class FinishPasskeyLogin:
             raise AuthenticationError("Passkey is not registered for this service.")
 
         verified = self.webauthn.verify_authentication(
-            challenge=_b64url_decode(cmd.challenge_b64),
+            challenge=challenge,
             response=cmd.response,
             credential=credential,
         )

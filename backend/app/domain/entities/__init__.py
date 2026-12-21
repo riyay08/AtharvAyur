@@ -19,6 +19,7 @@ from app.domain.entities.phone_otp import PhoneOtp
 from app.domain.entities.session_summary import SessionSummary
 from app.domain.entities.user import User
 from app.domain.entities.user_memory import UserMemory
+from app.domain.entities.webauthn_challenge import WebAuthnChallenge
 from app.domain.entities.webauthn_credential import WebAuthnCredential
 from app.domain.entities.weekly_plan import WeeklyPlan
 
@@ -38,6 +39,7 @@ __all__ = [
     "SleepQuality",
     "User",
     "UserMemory",
+    "WebAuthnChallenge",
     "WebAuthnCredential",
     "WeeklyPlan",
 ]

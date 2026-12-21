@@ -48,6 +48,7 @@ from tests.fakes import (
     FakeTokenService,
     FakeUnitOfWork,
     FakeUserRepository,
+    FakeWebAuthnChallengeRepository,
     FakeWebAuthnCredentialRepository,
     FakeWebAuthnService,
 )
@@ -350,30 +351,82 @@ def test_signin_google_unverified_new_user_gets_no_email_attached():
 def _passkey_bundle():
     base = _bundle()
     base["webauthn"] = FakeWebAuthnService()
+    base["challenges"] = FakeWebAuthnChallengeRepository()
     return base
 
 
-def test_passkey_register_round_trip_records_credential():
-    b = _passkey_bundle()
-    user = User.new()
-    user.email = Email("pass@example.com")
-    user.display_name = "Pass"
-    b["users"].add(user)
-
-    start = StartPasskeyRegistration(
-        users=b["users"], credentials=b["credentials"], webauthn=b["webauthn"]
-    ).execute(PasskeyRegisterStartInput(user_id=user.id))
-    assert "options" in dir(start) or hasattr(start, "options")
-
-    finish_uc = FinishPasskeyRegistration(
+def _start_register(b, user):
+    return StartPasskeyRegistration(
         users=b["users"],
         credentials=b["credentials"],
         webauthn=b["webauthn"],
+        challenges=b["challenges"],
+        clock=b["clock"],
+        uow=b["uow"],
+    ).execute(PasskeyRegisterStartInput(user_id=user.id))
+
+
+def _finish_register_uc(b):
+    return FinishPasskeyRegistration(
+        users=b["users"],
+        credentials=b["credentials"],
+        webauthn=b["webauthn"],
+        challenges=b["challenges"],
         audit=b["audit"],
         clock=b["clock"],
         uow=b["uow"],
     )
-    view = finish_uc.execute(
+
+
+def _start_login(b, email=None):
+    return StartPasskeyLogin(
+        users=b["users"],
+        credentials=b["credentials"],
+        webauthn=b["webauthn"],
+        challenges=b["challenges"],
+        clock=b["clock"],
+        uow=b["uow"],
+    ).execute(PasskeyLoginStartInput(email=email))
+
+
+def _finish_login_uc(b):
+    return FinishPasskeyLogin(
+        users=b["users"],
+        credentials=b["credentials"],
+        webauthn=b["webauthn"],
+        challenges=b["challenges"],
+        audit=b["audit"],
+        tokens=b["tokens"],
+        clock=b["clock"],
+        uow=b["uow"],
+    )
+
+
+def _user_with_email(b, email="pass@example.com"):
+    user = User.new()
+    user.email = Email(email)
+    user.display_name = "Pass"
+    b["users"].add(user)
+    return user
+
+
+def _register_passkey(b, user):
+    start = _start_register(b, user)
+    _finish_register_uc(b).execute(
+        PasskeyRegisterFinishInput(
+            user_id=user.id, challenge_b64=start.challenge_b64, response={"id": "x"}
+        )
+    )
+    return b["credentials"].list_for_user(user.id)[0]
+
+
+def test_passkey_register_round_trip_records_credential():
+    b = _passkey_bundle()
+    user = _user_with_email(b)
+    start = _start_register(b, user)
+    assert len(b["challenges"].items) == 1  # server remembered what it issued
+
+    view = _finish_register_uc(b).execute(
         PasskeyRegisterFinishInput(
             user_id=user.id,
             challenge_b64=start.challenge_b64,
@@ -383,43 +436,84 @@ def test_passkey_register_round_trip_records_credential():
     )
     assert view.passkey_count == 1
     assert b["credentials"].list_for_user(user.id)[0].label == "MacBook"
+    assert b["challenges"].items == []  # consumed
+
+
+def test_passkey_register_rejects_challenge_the_server_never_issued():
+    b = _passkey_bundle()
+    user = _user_with_email(b)
+    with pytest.raises(AuthenticationError):
+        _finish_register_uc(b).execute(
+            PasskeyRegisterFinishInput(
+                user_id=user.id, challenge_b64=_b64url(b"attacker-chosen"), response={"id": "x"}
+            )
+        )
+    assert b["credentials"].list_for_user(user.id) == []
+
+
+def test_passkey_register_challenge_is_single_use():
+    b = _passkey_bundle()
+    user = _user_with_email(b)
+    start = _start_register(b, user)
+    finish = PasskeyRegisterFinishInput(
+        user_id=user.id, challenge_b64=start.challenge_b64, response={"id": "x"}
+    )
+    _finish_register_uc(b).execute(finish)
+    with pytest.raises(AuthenticationError):
+        _finish_register_uc(b).execute(finish)
+
+
+def test_passkey_register_challenge_is_bound_to_the_user_it_was_issued_to():
+    b = _passkey_bundle()
+    owner = _user_with_email(b, "owner@example.com")
+    other = _user_with_email(b, "other@example.com")
+    start = _start_register(b, owner)
+    with pytest.raises(AuthenticationError):
+        _finish_register_uc(b).execute(
+            PasskeyRegisterFinishInput(
+                user_id=other.id, challenge_b64=start.challenge_b64, response={"id": "x"}
+            )
+        )
+    assert b["credentials"].list_for_user(other.id) == []
+
+
+def test_passkey_challenge_expires():
+    b = _passkey_bundle()
+    user = _user_with_email(b)
+    start = _start_register(b, user)
+    b["clock"]._now += timedelta(minutes=6)
+    with pytest.raises(AuthenticationError):
+        _finish_register_uc(b).execute(
+            PasskeyRegisterFinishInput(
+                user_id=user.id, challenge_b64=start.challenge_b64, response={"id": "x"}
+            )
+        )
+
+
+def test_passkey_register_challenge_cannot_be_used_to_log_in():
+    b = _passkey_bundle()
+    user = _user_with_email(b)
+    cred = _register_passkey(b, user)
+    reg = _start_register(b, user)  # a live *registration* challenge
+    with pytest.raises(AuthenticationError):
+        _finish_login_uc(b).execute(
+            PasskeyLoginFinishInput(
+                challenge_b64=reg.challenge_b64,
+                response={"rawId": _b64url(cred.credential_id)},
+            )
+        )
 
 
 def test_passkey_login_returns_session_for_registered_credential():
     b = _passkey_bundle()
-    user = User.new()
-    user.email = Email("pass@example.com")
-    b["users"].add(user)
-
-    finish_register = FinishPasskeyRegistration(
-        users=b["users"],
-        credentials=b["credentials"],
-        webauthn=b["webauthn"],
-        audit=b["audit"],
-        clock=b["clock"],
-        uow=b["uow"],
-    )
-    finish_register.execute(
-        PasskeyRegisterFinishInput(
-            user_id=user.id,
-            challenge_b64=_b64url(b"reg-challenge"),
-            response={"id": "x"},
-        )
-    )
-
-    cred = b["credentials"].list_for_user(user.id)[0]
+    user = _user_with_email(b)
+    cred = _register_passkey(b, user)
     initial_sign_count = cred.sign_count
-    out = FinishPasskeyLogin(
-        users=b["users"],
-        credentials=b["credentials"],
-        webauthn=b["webauthn"],
-        audit=b["audit"],
-        tokens=b["tokens"],
-        clock=b["clock"],
-        uow=b["uow"],
-    ).execute(
+
+    start = _start_login(b)
+    out = _finish_login_uc(b).execute(
         PasskeyLoginFinishInput(
-            challenge_b64=_b64url(b"auth-challenge"),
+            challenge_b64=start.challenge_b64,
             response={"rawId": _b64url(cred.credential_id)},
         )
     )
@@ -428,22 +522,49 @@ def test_passkey_login_returns_session_for_registered_credential():
     assert b["credentials"].list_for_user(user.id)[0].sign_count == initial_sign_count + 1
 
 
+def test_passkey_login_rejects_unissued_challenge():
+    b = _passkey_bundle()
+    user = _user_with_email(b)
+    cred = _register_passkey(b, user)
+    with pytest.raises(AuthenticationError):
+        _finish_login_uc(b).execute(
+            PasskeyLoginFinishInput(
+                challenge_b64=_b64url(b"attacker-chosen"),
+                response={"rawId": _b64url(cred.credential_id)},
+            )
+        )
+
+
+def test_passkey_login_challenge_is_single_use():
+    b = _passkey_bundle()
+    user = _user_with_email(b)
+    cred = _register_passkey(b, user)
+    start = _start_login(b)
+    finish = PasskeyLoginFinishInput(
+        challenge_b64=start.challenge_b64, response={"rawId": _b64url(cred.credential_id)}
+    )
+    _finish_login_uc(b).execute(finish)
+    with pytest.raises(AuthenticationError):
+        _finish_login_uc(b).execute(finish)
+
+
 def test_passkey_login_rejects_unknown_credential():
     b = _passkey_bundle()
+    start = _start_login(b)
     with pytest.raises(AuthenticationError):
-        FinishPasskeyLogin(
-            users=b["users"],
-            credentials=b["credentials"],
-            webauthn=b["webauthn"],
-            audit=b["audit"],
-            tokens=b["tokens"],
-            clock=b["clock"],
-            uow=b["uow"],
-        ).execute(
+        _finish_login_uc(b).execute(
             PasskeyLoginFinishInput(
-                challenge_b64=_b64url(b"auth-challenge"),
+                challenge_b64=start.challenge_b64,
                 response={"rawId": _b64url(b"never-seen")},
             )
+        )
+
+
+def test_passkey_login_rejects_malformed_challenge():
+    b = _passkey_bundle()
+    with pytest.raises(AuthenticationError):
+        _finish_login_uc(b).execute(
+            PasskeyLoginFinishInput(challenge_b64="!!not base64!!", response={"rawId": "x"})
         )
 
 

@@ -624,6 +624,29 @@ class FakeWebAuthnCredentialRepository:
         self._by_id.pop(credential_id, None)
 
 
+class FakeWebAuthnChallengeRepository:
+    """In-memory stand-in with the same single-use / purpose / user / expiry rules."""
+
+    def __init__(self) -> None:
+        self.items: list = []
+
+    def add(self, challenge):
+        self.items.append(challenge)
+        return challenge
+
+    def consume(self, *, challenge: bytes, purpose: str, user_id, now) -> bool:
+        for item in self.items:
+            if (
+                item.challenge == challenge
+                and item.purpose == purpose
+                and item.user_id == user_id
+                and item.expires_at > now
+            ):
+                self.items.remove(item)
+                return True
+        return False
+
+
 class FakeGoogleTokenVerifier:
     def __init__(
         self,
