@@ -4,7 +4,7 @@
 - Genre: Operatic historical opulence → premium Ayurvedic wellness dashboard
 - Director: Sanjay Leela Bhansali
 - Film: **Primary anchor — Bajirao Mastani** (*Deewani Mastani* sequence / Aina Mahal); **Structural layer — Padmaavat**; **Nocturnal intimacy layer — Heeramandi**
-- Niche: Elite health & wellness dashboard for Ayurvedic personal care (Vaidya @ atharvayur.ai)
+- Niche: Elite health & wellness dashboard for Ayurvedic personal care (AtharvAyur @ atharvayur.ai)
 - Pages: Overview, Daily Pulse, My Regimen, AI Consult, Progress Analytics, Profile
 - Major page roles:
   - **Overview** — Mirror-hall command stage with central 3D biological jewel + orbital biometric court
@@ -18,7 +18,7 @@
 
 ## Demo Uniqueness Audit
 
-- Previous-work audit: **No prior Vaidya or comparable user demos found in workspace.** No `decisions.md`, storyboard, or build artifacts exist under `/Users/riyayadav/AtharvAyur/` beyond the cinematic-ui skill package itself.
+- Previous-work audit: **No prior AtharvAyur or comparable user demos found in workspace.** No `decisions.md`, storyboard, or build artifacts exist under `/Users/riyayadav/AtharvAyur/` beyond the cinematic-ui skill package itself.
 - Recurring traits to avoid (industry + AI fallback templates):
   - Left-sidebar + top-bar SaaS shell
   - Equal three-column stat-card hero
@@ -38,7 +38,7 @@
   - **Banned:** Chat UI that reads as default ChatGPT clone (gradient bubbles, centered logo, no spatial drama)
 - Primary composition family: **Botanical monolith staging** — a single monumental central object (Spline biological chart / ritual animation embed) framed by symmetrically placed wellness modules, as if data lives inside a vaidya's herb mandala rather than a SaaS grid. *(User refinement: herbal/apothecary over castle/court metaphors.)*
 - Why this family differs from the most recent output: No prior output exists; this family deliberately rejects the default health-dashboard card grid in favor of SLB's object-centered symmetry translated through Ayurvedic botanical materiality.
-- Wireframe-level uniqueness test: If all color, type, and ornament were stripped to wireframe, Vaidya should still read as **central monolith + symmetric flanking modules + horizontal herb-scroll rows**, not as sidebar-nav + card grid. The Overview's wireframe must read as "living organism with orbiting wellness signals," not "dashboard with widgets."
+- Wireframe-level uniqueness test: If all color, type, and ornament were stripped to wireframe, AtharvAyur should still read as **central monolith + symmetric flanking modules + horizontal herb-scroll rows**, not as sidebar-nav + card grid. The Overview's wireframe must read as "living organism with orbiting wellness signals," not "dashboard with widgets."
 
 ## Research Notes
 
@@ -136,7 +136,7 @@ The following are **fixed by user specification** and will not be redesigned in 
 - **Padmaavat (2018)** — Structural and palette authority: muted amber/vermillion royalty, graphic symmetry, Indian miniature painting layers for Analytics and data framing; wide-angle grandeur for module scale.
 - **Heeramandi (2024)** — Nocturnal operational depth: Mughal courtyard architecture, filigree arches, hand-blended jewel walls, mirror-clad dance halls for AI Consult and Profile intimacy; proves SLB's evolved restraint — opulent but not garish.
 
-This trilogy gives Vaidya a **distinct wireframe identity** (mirror-hall monolith + symmetric court + horizontal darbar rows) that cannot be confused with generic wellness SaaS or the previously suggested Villeneuve clinical minimalism.
+This trilogy gives AtharvAyur a **distinct wireframe identity** (mirror-hall monolith + symmetric court + horizontal darbar rows) that cannot be confused with generic wellness SaaS or the previously suggested Villeneuve clinical minimalism.
 
 ---
 

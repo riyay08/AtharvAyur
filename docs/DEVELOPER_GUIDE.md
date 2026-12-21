@@ -1,4 +1,4 @@
-# AtharvAyur / HolisticAI Health — Developer Guide
+# AtharvAyur — Developer Guide
 
 Reference document for **architecture**, **module layout**, **HTTP API**, and **database schema**. Code paths are relative to the repository root `GitCode/AtharvAyur/` unless noted.
 

@@ -1,4 +1,4 @@
-# HolisticAI Health API — run on EC2 / App Runner / ECS
+# AtharvAyur API — run on EC2 / App Runner / ECS
 FROM python:3.12-slim-bookworm
 
 WORKDIR /app

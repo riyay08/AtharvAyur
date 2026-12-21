@@ -1,7 +1,7 @@
 (function () {
-  const toggle = document.querySelector('.vaidya-nav__toggle');
-  const drawer = document.querySelector('.vaidya-drawer');
-  const overlay = document.querySelector('.vaidya-drawer__overlay');
+  const toggle = document.querySelector('.atharvayur-nav__toggle');
+  const drawer = document.querySelector('.atharvayur-drawer');
+  const overlay = document.querySelector('.atharvayur-drawer__overlay');
   if (!toggle || !drawer) return;
 
   function setOpen(open) {
@@ -16,7 +16,7 @@
   toggle.addEventListener('click', () => setOpen(!drawer.classList.contains('is-open')));
   overlay?.addEventListener('click', () => setOpen(false));
 
-  drawer.querySelectorAll('.vaidya-drawer__link').forEach((link) => {
+  drawer.querySelectorAll('.atharvayur-drawer__link').forEach((link) => {
     link.addEventListener('click', () => setOpen(false));
   });
 

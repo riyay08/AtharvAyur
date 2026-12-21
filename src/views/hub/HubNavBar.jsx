@@ -23,7 +23,7 @@ export const PF_NAV_ITEMS = [
 /**
  * @param {{ active: string, onNavigate: (id: string) => void }} props
  */
-export function PranaNavBar({ active, onNavigate }) {
+export function HubNavBar({ active, onNavigate }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export function PranaNavBar({ active, onNavigate }) {
       <header className="pf-nav-bar px-4 md:px-8 h-16 flex items-center justify-between">
         <div className="flex items-center gap-2 min-w-0">
           <Flame className="w-5 h-5 text-[var(--bronze)] flex-shrink-0" />
-          <span className="font-display text-2xl tracking-wide text-[var(--ivory)] truncate">Prana Flow</span>
+          <span className="font-display text-2xl tracking-wide text-[var(--ivory)] truncate">AtharvAyur</span>
         </div>
 
         <button

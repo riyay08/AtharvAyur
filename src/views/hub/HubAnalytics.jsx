@@ -12,7 +12,7 @@ import {
 } from "recharts";
 
 import { useCheckInAnalyticsViewModel } from "../../viewmodels/useCheckInAnalyticsViewModel.js";
-import { Glass } from "./PranaGlass.jsx";
+import { Glass } from "./HubGlass.jsx";
 
 const TOOLTIP_STYLE = {
   background: "#1F211C",
@@ -23,7 +23,7 @@ const TOOLTIP_STYLE = {
 /**
  * @param {{ userId?: string | null }} props
  */
-export function PranaAnalytics({ userId }) {
+export function HubAnalytics({ userId }) {
   const vm = useCheckInAnalyticsViewModel({ userId: userId ?? null });
   const data = vm.series;
 

@@ -1,4 +1,4 @@
-# HolisticAI Health — backend (Python 3.12+; 3.13 works if 3.12 is not installed)
+# AtharvAyur — backend (Python 3.12+; 3.13 works if 3.12 is not installed)
 # Web
 fastapi>=0.115.0
 uvicorn[standard]>=0.30.0

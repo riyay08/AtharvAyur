@@ -1,10 +1,10 @@
 import { Activity, Bed, Check, Droplets, Flame, Zap } from "lucide-react";
 
 import { dayLabel, normalizeYmd } from "../../models/checkinModel.js";
-import { energyEnumToSlider, energySliderLabel, energySliderToEnum } from "../../models/pranaMetrics.js";
+import { energyEnumToSlider, energySliderLabel, energySliderToEnum } from "../../models/hubMetrics.js";
 import { useDailyCheckInViewModel } from "../../viewmodels/useDailyCheckInViewModel.js";
 import { useDailyTipViewModel } from "../../viewmodels/useDailyTipViewModel.js";
-import { Glass, PF_BACKGROUNDS } from "./PranaGlass.jsx";
+import { Glass, PF_BACKGROUNDS } from "./HubGlass.jsx";
 
 const SLEEP_OPTIONS = [
   { value: "heavy", label: "Heavy" },
@@ -51,7 +51,7 @@ function ToggleGroup({ options, value, onChange }) {
  *   geoStatus?: string,
  * }} props
  */
-export function PranaDailyPulse({ userId, latitude, longitude, geoStatus }) {
+export function HubDailyPulse({ userId, latitude, longitude, geoStatus }) {
   const vm = useDailyCheckInViewModel({ userId: userId ?? null });
   const tip = useDailyTipViewModel({
     userId: userId ?? null,

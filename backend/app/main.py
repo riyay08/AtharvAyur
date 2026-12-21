@@ -62,8 +62,8 @@ def create_app() -> FastAPI:
         )
 
     app = FastAPI(
-        title="HolisticAI Health API",
-        description="Backend for HolisticAI Health — non-diagnostic GenAI health assistant.",
+        title="AtharvAyur API",
+        description="Backend for AtharvAyur — non-diagnostic GenAI health assistant.",
         version="0.2.0",
         lifespan=lifespan,
     )

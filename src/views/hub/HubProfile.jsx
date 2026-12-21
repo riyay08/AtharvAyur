@@ -13,12 +13,12 @@ import { extractDominantDosha } from "../../models/wellnessDashboard.js";
 import { useAuthContext } from "../../viewmodels/AuthContext.js";
 import { useWellnessDashboard } from "../../viewmodels/useWellnessDashboard.js";
 import { usePasskeyViewModel } from "../../viewmodels/usePasskeyViewModel.js";
-import { Glass } from "./PranaGlass.jsx";
+import { Glass } from "./HubGlass.jsx";
 
 /**
  * @param {{ userId?: string | null, onRestartOnboarding?: () => void }} props
  */
-export function PranaProfile({ userId, onRestartOnboarding }) {
+export function HubProfile({ userId, onRestartOnboarding }) {
   const { t, i18n } = useTranslation();
   const auth = useAuthContext();
   const { me } = useWellnessDashboard(userId);

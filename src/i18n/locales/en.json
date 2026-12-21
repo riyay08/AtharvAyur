@@ -26,7 +26,7 @@
   },
   "brand": {
     "appName": "AtharvAyur",
-    "appTagline": "HolisticAI Health"
+    "appTagline": "Personalized Ayurvedic wellness"
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -219,9 +219,9 @@
     "label": "Assistant",
     "title": "Personalized chat",
     "subtitle": "Non-diagnostic guidance with search-backed citations when available.",
-    "panelTitle": "HolisticAI Health",
+    "panelTitle": "AtharvAyur",
     "panelSubtitle": "Non-diagnostic wellness assistant (grounded search when relevant)",
-    "needsOnboardingTitle": "HolisticAI chat",
+    "needsOnboardingTitle": "AtharvAyur chat",
     "needsOnboarding": "Save your quiz results with the button above to create your profile and unlock the assistant.",
     "emptyHint": "Ask a general wellness question. Emergency or crisis language will be blocked before any AI runs.",
     "thinking": "Thinking…",

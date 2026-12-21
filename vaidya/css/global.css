@@ -25,7 +25,7 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.vaidya-nav {
+.atharvayur-nav {
   position: sticky;
   top: 0;
   z-index: 100;
@@ -40,7 +40,7 @@ body::after {
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
 }
 
-.vaidya-nav__brand {
+.atharvayur-nav__brand {
   font-family: var(--font-display);
   font-size: 1.4rem;
   font-weight: 700;
@@ -50,7 +50,7 @@ body::after {
   text-shadow: 0 0 20px rgba(232, 185, 35, 0.3);
 }
 
-.vaidya-nav__links {
+.atharvayur-nav__links {
   display: flex;
   gap: 0.15rem;
   list-style: none;
@@ -58,7 +58,7 @@ body::after {
   padding: 0;
 }
 
-.vaidya-nav__link {
+.atharvayur-nav__link {
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--manuscript-muted);
@@ -68,17 +68,17 @@ body::after {
   transition: color var(--duration-fast), background var(--duration-fast), box-shadow var(--duration-fast);
 }
 
-.vaidya-nav__link:hover {
+.atharvayur-nav__link:hover {
   color: var(--tulsi-glow);
 }
 
-.vaidya-nav__link.is-active {
+.atharvayur-nav__link.is-active {
   background: rgba(200, 117, 51, 0.15);
   color: var(--turmeric-gold);
   box-shadow: inset 0 -2px 0 var(--copper-bright), 0 0 12px rgba(232, 185, 35, 0.1);
 }
 
-.vaidya-nav__toggle {
+.atharvayur-nav__toggle {
   display: none;
   background: rgba(200, 117, 51, 0.12);
   border: 1px solid var(--border-copper);
@@ -90,7 +90,7 @@ body::after {
   line-height: 1;
 }
 
-.vaidya-drawer {
+.atharvayur-drawer {
   position: fixed;
   top: 0;
   right: 0;
@@ -105,9 +105,9 @@ body::after {
   box-shadow: -8px 0 40px rgba(0, 0, 0, 0.5);
 }
 
-.vaidya-drawer.is-open { transform: translateX(0); }
+.atharvayur-drawer.is-open { transform: translateX(0); }
 
-.vaidya-drawer__links {
+.atharvayur-drawer__links {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -116,7 +116,7 @@ body::after {
   gap: 0.25rem;
 }
 
-.vaidya-drawer__link {
+.atharvayur-drawer__link {
   display: block;
   padding: 0.75rem 0.5rem;
   font-weight: 500;
@@ -125,9 +125,9 @@ body::after {
   border-bottom: 1px solid rgba(200, 117, 51, 0.2);
 }
 
-.vaidya-drawer__link.is-active { color: var(--turmeric-gold); }
+.atharvayur-drawer__link.is-active { color: var(--turmeric-gold); }
 
-.vaidya-drawer__overlay {
+.atharvayur-drawer__overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.65);
@@ -137,23 +137,23 @@ body::after {
   z-index: 199;
 }
 
-.vaidya-drawer__overlay.is-open {
+.atharvayur-drawer__overlay.is-open {
   opacity: 1;
   pointer-events: auto;
 }
 
 @media (max-width: 900px) {
-  .vaidya-nav__links { display: none; }
-  .vaidya-nav__toggle { display: block; }
+  .atharvayur-nav__links { display: none; }
+  .atharvayur-nav__toggle { display: block; }
 }
 
-.vaidya-section {
+.atharvayur-section {
   max-width: var(--max-content);
   margin: 0 auto;
   padding: var(--space-lg) var(--space-md);
 }
 
-.vaidya-copper-rule {
+.atharvayur-copper-rule {
   border: none;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--copper-bright), var(--turmeric-gold), var(--copper-bright), transparent);
@@ -161,8 +161,8 @@ body::after {
   opacity: 0.7;
 }
 
-.vaidya-botanical-frame::before,
-.vaidya-botanical-frame::after {
+.atharvayur-botanical-frame::before,
+.atharvayur-botanical-frame::after {
   content: '';
   position: absolute;
   width: 32px;
@@ -173,19 +173,19 @@ body::after {
   box-shadow: 0 0 12px rgba(232, 185, 35, 0.15);
 }
 
-.vaidya-botanical-frame::before {
+.atharvayur-botanical-frame::before {
   top: 0; left: 0;
   border-right: none; border-bottom: none;
   border-radius: 6px 0 0 0;
 }
 
-.vaidya-botanical-frame::after {
+.atharvayur-botanical-frame::after {
   bottom: 0; right: 0;
   border-left: none; border-top: none;
   border-radius: 0 0 6px 0;
 }
 
-.vaidya-btn {
+.atharvayur-btn {
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 0.9375rem;
@@ -199,26 +199,26 @@ body::after {
   box-shadow: inset 0 1px 0 rgba(232, 185, 35, 0.2);
 }
 
-.vaidya-btn:hover {
+.atharvayur-btn:hover {
   box-shadow: var(--glow-gold), inset 0 1px 0 rgba(232, 185, 35, 0.3);
   transform: translateY(-2px);
 }
 
-.vaidya-btn--primary {
+.atharvayur-btn--primary {
   background: linear-gradient(180deg, #d4a017 0%, #8b6914 50%, #7a4a2e 100%);
   color: var(--ivory-ink);
   border-color: var(--brass-light);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
-.vaidya-btn.is-pulsed { animation: copperPulse 0.6s var(--ease-out); }
+.atharvayur-btn.is-pulsed { animation: copperPulse 0.6s var(--ease-out); }
 
 @keyframes copperPulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(232, 185, 35, 0.5); }
   50% { box-shadow: 0 0 0 16px rgba(232, 185, 35, 0); }
 }
 
-.vaidya-page-title {
+.atharvayur-page-title {
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 4vw, 2.5rem);
   margin: 0 0 var(--space-xs);
@@ -226,7 +226,7 @@ body::after {
   text-shadow: 0 0 30px rgba(232, 185, 35, 0.15);
 }
 
-.vaidya-page-sub {
+.atharvayur-page-sub {
   color: var(--tulsi-glow);
   margin: 0;
   font-size: 0.9375rem;

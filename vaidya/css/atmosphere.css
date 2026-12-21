@@ -175,7 +175,7 @@ body > .consult-layout {
   50% { opacity: 0.8; transform: translateY(-20px) scale(1); }
 }
 
-.vaidya-panel {
+.atharvayur-panel {
   background: var(--bg-panel);
   border: 1px solid var(--border-copper);
   box-shadow: var(--shadow-warm), inset 0 1px 0 rgba(201, 168, 76, 0.12);
@@ -184,7 +184,7 @@ body > .consult-layout {
   overflow: hidden;
 }
 
-.vaidya-panel::before {
+.atharvayur-panel::before {
   content: '';
   position: absolute;
   inset: 0;

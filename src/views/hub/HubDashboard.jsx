@@ -6,7 +6,7 @@ import {
   deriveInsight,
   doshaPercents,
   extractDoshaScores,
-} from "../../models/pranaMetrics.js";
+} from "../../models/hubMetrics.js";
 import {
   dayIndexForToday,
   isEnvelope,
@@ -16,7 +16,7 @@ import {
 import { useAuthContext } from "../../viewmodels/AuthContext.js";
 import { useWellnessDashboard } from "../../viewmodels/useWellnessDashboard.js";
 import { DoshaCompass } from "./DoshaCompass.jsx";
-import { PanelGlass } from "./PranaGlass.jsx";
+import { PanelGlass } from "./HubGlass.jsx";
 
 function ProgressBar({ value, color }) {
   return (
@@ -44,7 +44,7 @@ function todaysScheduleFrom(plan) {
 /**
  * @param {{ userId?: string | null }} props
  */
-export function PranaDashboard({ userId }) {
+export function HubDashboard({ userId }) {
   const { me, loading } = useWellnessDashboard(userId);
   const auth = useAuthContext();
 

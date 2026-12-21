@@ -18,7 +18,7 @@ Bhansali's own nature sequences (e.g. *Jiya Jale* Kerala lushness) and Padmaavat
 
 ## Director Brief
 
-- **Visual thesis:** Vaidya is an **operatic Ayurvedic apothecary** — every page a composed still from an SLB frame, but the set is gardens, manuscripts, copper vessels, and living biology rather than fortresses.
+- **Visual thesis:** AtharvAyur is an **operatic Ayurvedic apothecary** — every page a composed still from an SLB frame, but the set is gardens, manuscripts, copper vessels, and living biology rather than fortresses.
 - **Signature technique 1 — Symmetric herb mandala staging:** Central biological object (Spline embed) sits inside a circular/bilateral composition; biometric modules orbit like dried herbs arranged on a vaidya's tray. *From Deewani Mastani symmetry, not Aina Mahal mirrors.*
 - **Signature technique 2 — Pigment color chapters:** Each page role carries a dominant herbal pigment wash (Overview = saffron dawn; Daily Pulse = tulsi green; My Regimen = turmeric parchment; AI Consult = night indigo + rose; Analytics = miniature manuscript; Profile = sandalwood portrait). *From Padmaavat/Heeramandi color segmentation.*
 - **Signature technique 3 — Botanical miniature framing:** Charts, embeds, and tips sit inside hand-painted floral border logic (Padmaavat miniature + Raja Ravi Varma softness), not architectural moldings.
@@ -361,7 +361,7 @@ Bhansali's own nature sequences (e.g. *Jiya Jale* Kerala lushness) and Padmaavat
 | What feels expensive? | Symmetric staging + pigment depth + copper micro-detail + embed/monument scale — not animation quantity. |
 | If 30% effects removed? | Stronger — keep radial glow, copper rules, botanical frames; cut decorative lattice duplication. |
 | Own scene in same film? | Each page = different pigment chapter and composition family; Overview ≠ interior template. |
-| Wireframe without color? | Mandala + satellites + horizontal scroll rows — still Vaidya, not generic dashboard. |
+| Wireframe without color? | Mandala + satellites + horizontal scroll rows — still AtharvAyur, not generic dashboard. |
 | Standalone poster test? | Overview reads as "botanical organism stage" before any component library exists. |
 
 ---

@@ -1,8 +1,8 @@
 /**
- * Pure helpers for the PranaFlow hub. No React, no I/O.
+ * Pure helpers for the AtharvAyur hub. No React, no I/O.
  *
  * These translate the real backend shapes (GET /profile/me, GET /checkin/week)
- * into the display values the PranaFlow views expect, and map the PranaFlow
+ * into the display values the hub views expect, and map the hub
  * energy slider back onto the backend `energy_state` enum. Keeping this logic
  * here means the views stay dumb and the existing ViewModels stay untouched.
  */

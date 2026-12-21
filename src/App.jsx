@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { AuthProviderContainer } from "./containers/AuthProviderContainer.jsx";
 import { AuthScreenContainer } from "./containers/AuthScreenContainer.jsx";
-import { PranaHubContainer } from "./containers/PranaHubContainer.jsx";
+import { HubContainer } from "./containers/HubContainer.jsx";
 import { QuizContainer } from "./containers/QuizContainer.jsx";
 import { useAuthContext } from "./viewmodels/AuthContext.js";
 import { isGoogleSignInDisabledByEnv } from "./utils/googleSignInEnv.js";
@@ -33,7 +33,7 @@ function FullScreenLoader() {
  * Routing rules:
  *   1. Not authenticated      → AuthScreenContainer (login/signup)
  *   2. Authenticated, no quiz → QuizContainer (first-time onboarding)
- *   3. Authenticated, has quiz→ PranaHubContainer (wellness hub)
+ *   3. Authenticated, has quiz→ HubContainer (wellness hub)
  *
  * The user can always re-take the quiz from the hub header. While the
  * "do they have a profile?" check is in flight we render a loader so we
@@ -83,7 +83,7 @@ function AppRoot() {
   }
 
   return (
-    <PranaHubContainer
+    <HubContainer
       userId={auth.user?.user_id}
       onRestartOnboarding={() => setForceQuiz(true)}
     />

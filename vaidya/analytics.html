@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Progress Analytics — Vaidya</title>
+  <title>Progress Analytics — AtharvAyur</title>
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/global.css" />
   <link rel="stylesheet" href="css/atmosphere.css" />
@@ -15,37 +15,37 @@
     <div class="atmosphere__orb atmosphere__orb--gold"></div>
     <div class="atmosphere__orb atmosphere__orb--tulsi"></div>
   </div>
-  <header class="vaidya-nav">
-    <a href="index.html" class="vaidya-nav__brand">Vaidya</a>
+  <header class="atharvayur-nav">
+    <a href="index.html" class="atharvayur-nav__brand">AtharvAyur</a>
     <nav aria-label="Main">
-      <ul class="vaidya-nav__links">
-        <li><a href="index.html" class="vaidya-nav__link">Overview</a></li>
-        <li><a href="daily-pulse.html" class="vaidya-nav__link">Daily Pulse</a></li>
-        <li><a href="regimen.html" class="vaidya-nav__link">My Regimen</a></li>
-        <li><a href="consult.html" class="vaidya-nav__link">AI Consult</a></li>
-        <li><a href="analytics.html" class="vaidya-nav__link is-active">Progress Analytics</a></li>
-        <li><a href="profile.html" class="vaidya-nav__link">Profile</a></li>
+      <ul class="atharvayur-nav__links">
+        <li><a href="index.html" class="atharvayur-nav__link">Overview</a></li>
+        <li><a href="daily-pulse.html" class="atharvayur-nav__link">Daily Pulse</a></li>
+        <li><a href="regimen.html" class="atharvayur-nav__link">My Regimen</a></li>
+        <li><a href="consult.html" class="atharvayur-nav__link">AI Consult</a></li>
+        <li><a href="analytics.html" class="atharvayur-nav__link is-active">Progress Analytics</a></li>
+        <li><a href="profile.html" class="atharvayur-nav__link">Profile</a></li>
       </ul>
     </nav>
-    <button type="button" class="vaidya-nav__toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+    <button type="button" class="atharvayur-nav__toggle" aria-label="Open menu" aria-expanded="false">☰</button>
   </header>
 
-  <div class="vaidya-drawer__overlay" hidden></div>
-  <aside class="vaidya-drawer" aria-hidden="true">
-    <ul class="vaidya-drawer__links">
-      <li><a href="index.html" class="vaidya-drawer__link">Overview</a></li>
-      <li><a href="daily-pulse.html" class="vaidya-drawer__link">Daily Pulse</a></li>
-      <li><a href="regimen.html" class="vaidya-drawer__link">My Regimen</a></li>
-      <li><a href="consult.html" class="vaidya-drawer__link">AI Consult</a></li>
-      <li><a href="analytics.html" class="vaidya-drawer__link is-active">Progress Analytics</a></li>
-      <li><a href="profile.html" class="vaidya-drawer__link">Profile</a></li>
+  <div class="atharvayur-drawer__overlay" hidden></div>
+  <aside class="atharvayur-drawer" aria-hidden="true">
+    <ul class="atharvayur-drawer__links">
+      <li><a href="index.html" class="atharvayur-drawer__link">Overview</a></li>
+      <li><a href="daily-pulse.html" class="atharvayur-drawer__link">Daily Pulse</a></li>
+      <li><a href="regimen.html" class="atharvayur-drawer__link">My Regimen</a></li>
+      <li><a href="consult.html" class="atharvayur-drawer__link">AI Consult</a></li>
+      <li><a href="analytics.html" class="atharvayur-drawer__link is-active">Progress Analytics</a></li>
+      <li><a href="profile.html" class="atharvayur-drawer__link">Profile</a></li>
     </ul>
   </aside>
 
   <main>
     <header class="analytics-header">
-      <h1 class="vaidya-page-title">Progress Analytics</h1>
-      <p class="vaidya-page-sub">Check-in trends correlated with your biological baseline</p>
+      <h1 class="atharvayur-page-title">Progress Analytics</h1>
+      <p class="atharvayur-page-sub">Check-in trends correlated with your biological baseline</p>
     </header>
 
     <div class="analytics-folio-tabs" data-entrance="scale-in">
@@ -55,13 +55,13 @@
     </div>
 
     <div class="analytics-folio-spread">
-      <div class="analytics-folio vaidya-botanical-frame" data-entrance="stagger">
+      <div class="analytics-folio atharvayur-botanical-frame" data-entrance="stagger">
         <h2 class="analytics-folio__title">Check-in trends</h2>
         <div class="analytics-folio__chart">
           <canvas id="chart-line" aria-label="Line chart of sleep, energy, and digestion"></canvas>
         </div>
       </div>
-      <div class="analytics-folio vaidya-botanical-frame" data-entrance="stagger">
+      <div class="analytics-folio atharvayur-botanical-frame" data-entrance="stagger">
         <h2 class="analytics-folio__title">vs biological baseline</h2>
         <div class="analytics-folio__chart">
           <canvas id="chart-bar" aria-label="Bar chart comparing you to baseline"></canvas>

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Send } from "lucide-react";
 
 import { useHealthChatViewModel } from "../../viewmodels/useHealthChatViewModel.js";
-import { Glass } from "./PranaGlass.jsx";
+import { Glass } from "./HubGlass.jsx";
 
 const GREETING = {
   role: "assistant",
@@ -12,7 +12,7 @@ const GREETING = {
 /**
  * @param {{ userId?: string | null, latitude?: number | null, longitude?: number | null }} props
  */
-export function PranaConsult({ userId, latitude, longitude }) {
+export function HubConsult({ userId, latitude, longitude }) {
   const vm = useHealthChatViewModel({ userId: userId ?? null, latitude, longitude });
   const scrollRef = useRef(/** @type {HTMLDivElement | null} */ (null));
 

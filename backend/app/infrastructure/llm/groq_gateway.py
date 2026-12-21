@@ -29,7 +29,7 @@ from app.domain.errors import ConfigurationError, ExternalServiceError
 logger = logging.getLogger(__name__)
 
 
-_CHAT_SYSTEM_TEMPLATE = """You are HolisticAI, a non-diagnostic health & wellness guide that integrates modern lifestyle education with Ayurvedic principles.
+_CHAT_SYSTEM_TEMPLATE = """You are AtharvAyur, a non-diagnostic health & wellness guide that integrates modern lifestyle education with Ayurvedic principles.
 
 CORE DIRECTIVES:
 1. THE PIVOT: Never aggressively refuse. Acknowledge, state you cannot diagnose, pivot to safe lifestyle / Ayurvedic tips.

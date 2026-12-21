@@ -4,7 +4,7 @@ import { Check, ChevronDown, Leaf, Loader2 } from "lucide-react";
 import { isEnvelope, pillarTasks, resolveTodayDay } from "../../models/planShape.js";
 import { putPlanTask } from "../../services/planService.js";
 import { useWeeklyPlanViewModel } from "../../viewmodels/useWeeklyPlanViewModel.js";
-import { Glass } from "./PranaGlass.jsx";
+import { Glass } from "./HubGlass.jsx";
 
 function RegimenRow({ item, busy, onToggle, expanded, onExpand }) {
   return (
@@ -50,7 +50,7 @@ function RegimenRow({ item, busy, onToggle, expanded, onExpand }) {
 /**
  * @param {{ userId?: string | null }} props
  */
-export function PranaRegimen({ userId }) {
+export function HubRegimen({ userId }) {
   const vm = useWeeklyPlanViewModel({ userId: userId ?? null });
   const [expanded, setExpanded] = useState(/** @type {string | null} */ (null));
   const [busyKey, setBusyKey] = useState(/** @type {string | null} */ (null));

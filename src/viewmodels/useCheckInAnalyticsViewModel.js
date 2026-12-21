@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { localYmd } from "../models/checkinModel.js";
-import { checkinWeekToSeries } from "../models/pranaMetrics.js";
+import { checkinWeekToSeries } from "../models/hubMetrics.js";
 import { getCheckInWeek as getCheckInWeekApi } from "../services/checkinService.js";
 
 /**

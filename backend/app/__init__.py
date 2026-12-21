@@ -1,1 +1,1 @@
-"""HolisticAI Health API application package."""
+"""AtharvAyur API application package."""

@@ -1,6 +1,6 @@
 # Compiled Spec
 
-> **Vaidya** @ atharvayur.ai — SLB herbal apothecary dashboard  
+> **AtharvAyur** @ atharvayur.ai — SLB herbal apothecary dashboard  
 > Phase 3 source of truth for Phase 4 build. All values use global tokens.
 
 ---
@@ -123,7 +123,7 @@ vaidya/
 ### Navigation — herb-scroll bar
 
 - **Source:** compositions #57 (horizontal scroll posture adapted to fixed top bar)
-- **Structure:** `<header class="vaidya-nav">` + mobile `<aside class="vaidya-drawer">`
+- **Structure:** `<header class="atharvayur-nav">` + mobile `<aside class="atharvayur-drawer">`
 
 ```css
 /* css/global.css */
@@ -150,7 +150,7 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.vaidya-nav {
+.atharvayur-nav {
   position: sticky;
   top: 0;
   z-index: 100;
@@ -164,7 +164,7 @@ body::after {
   border-bottom: 1px solid var(--border-copper);
 }
 
-.vaidya-nav__brand {
+.atharvayur-nav__brand {
   font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: 700;
@@ -173,7 +173,7 @@ body::after {
   letter-spacing: 0.02em;
 }
 
-.vaidya-nav__links {
+.atharvayur-nav__links {
   display: flex;
   gap: var(--space-sm);
   list-style: none;
@@ -181,7 +181,7 @@ body::after {
   padding: 0;
 }
 
-.vaidya-nav__link {
+.atharvayur-nav__link {
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--manuscript-ink);
@@ -192,17 +192,17 @@ body::after {
               background var(--duration-fast) var(--ease-out);
 }
 
-.vaidya-nav__link:hover {
+.atharvayur-nav__link:hover {
   color: var(--neem-leaf);
 }
 
-.vaidya-nav__link.is-active {
+.atharvayur-nav__link.is-active {
   background: rgba(61, 90, 69, 0.12);
   color: var(--neem-leaf);
   box-shadow: inset 0 -2px 0 var(--turmeric-gold);
 }
 
-.vaidya-nav__toggle {
+.atharvayur-nav__toggle {
   display: none;
   background: none;
   border: 1px solid var(--border-copper);
@@ -211,7 +211,7 @@ body::after {
   border-radius: var(--radius-soft);
 }
 
-.vaidya-drawer {
+.atharvayur-drawer {
   position: fixed;
   top: 0;
   right: 0;
@@ -227,9 +227,9 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 Q45 30 30 55 Q15 30 30 5' fill='none' stroke='%233D5A45' stroke-opacity='0.06'/%3E%3C/svg%3E");
 }
 
-.vaidya-drawer.is-open { transform: translateX(0); }
+.atharvayur-drawer.is-open { transform: translateX(0); }
 
-.vaidya-drawer__overlay {
+.atharvayur-drawer__overlay {
   position: fixed;
   inset: 0;
   background: rgba(30, 24, 20, 0.4);
@@ -239,31 +239,31 @@ body::after {
   z-index: 199;
 }
 
-.vaidya-drawer__overlay.is-open {
+.atharvayur-drawer__overlay.is-open {
   opacity: 1;
   pointer-events: auto;
 }
 
 @media (max-width: 900px) {
-  .vaidya-nav__links { display: none; }
-  .vaidya-nav__toggle { display: block; }
+  .atharvayur-nav__links { display: none; }
+  .atharvayur-nav__toggle { display: block; }
 }
 
 /* Utility primitives */
-.vaidya-section {
+.atharvayur-section {
   max-width: var(--max-content);
   margin: 0 auto;
   padding: var(--space-lg) var(--space-md);
 }
 
-.vaidya-display {
+.atharvayur-display {
   font-family: var(--font-display);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
 
-.vaidya-copper-rule {
+.atharvayur-copper-rule {
   border: none;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--turmeric-gold), transparent);
@@ -271,13 +271,13 @@ body::after {
 }
 
 /* visual-elements #8 corner brackets — botanical frame */
-.vaidya-botanical-frame {
+.atharvayur-botanical-frame {
   position: relative;
   padding: var(--space-md);
 }
 
-.vaidya-botanical-frame::before,
-.vaidya-botanical-frame::after {
+.atharvayur-botanical-frame::before,
+.atharvayur-botanical-frame::after {
   content: '';
   position: absolute;
   width: 24px;
@@ -286,20 +286,20 @@ body::after {
   opacity: 0.7;
 }
 
-.vaidya-botanical-frame::before {
+.atharvayur-botanical-frame::before {
   top: 0; left: 0;
   border-right: none; border-bottom: none;
   border-radius: 4px 0 0 0;
 }
 
-.vaidya-botanical-frame::after {
+.atharvayur-botanical-frame::after {
   bottom: 0; right: 0;
   border-left: none; border-top: none;
   border-radius: 0 0 4px 0;
 }
 
 /* Button — copper primary */
-.vaidya-btn {
+.atharvayur-btn {
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 0.9375rem;
@@ -312,12 +312,12 @@ body::after {
   transition: box-shadow var(--duration-fast), transform var(--duration-fast);
 }
 
-.vaidya-btn:hover {
+.atharvayur-btn:hover {
   box-shadow: 0 0 20px rgba(212, 160, 23, 0.25);
   transform: translateY(-1px);
 }
 
-.vaidya-btn--primary {
+.atharvayur-btn--primary {
   background: linear-gradient(180deg, var(--turmeric-gold), #b8890f);
   color: var(--ivory-ink);
   border-color: #b8890f;
@@ -326,30 +326,30 @@ body::after {
 
 ```html
 <!-- global nav structure hint -->
-<header class="vaidya-nav">
-  <a href="/" class="vaidya-nav__brand">Vaidya</a>
+<header class="atharvayur-nav">
+  <a href="/" class="atharvayur-nav__brand">AtharvAyur</a>
   <nav aria-label="Main">
-    <ul class="vaidya-nav__links">
-      <li><a href="/" class="vaidya-nav__link is-active">Overview</a></li>
-      <li><a href="/daily-pulse.html" class="vaidya-nav__link">Daily Pulse</a></li>
-      <li><a href="/regimen.html" class="vaidya-nav__link">My Regimen</a></li>
-      <li><a href="/consult.html" class="vaidya-nav__link">AI Consult</a></li>
-      <li><a href="/analytics.html" class="vaidya-nav__link">Progress Analytics</a></li>
-      <li><a href="/profile.html" class="vaidya-nav__link">Profile</a></li>
+    <ul class="atharvayur-nav__links">
+      <li><a href="/" class="atharvayur-nav__link is-active">Overview</a></li>
+      <li><a href="/daily-pulse.html" class="atharvayur-nav__link">Daily Pulse</a></li>
+      <li><a href="/regimen.html" class="atharvayur-nav__link">My Regimen</a></li>
+      <li><a href="/consult.html" class="atharvayur-nav__link">AI Consult</a></li>
+      <li><a href="/analytics.html" class="atharvayur-nav__link">Progress Analytics</a></li>
+      <li><a href="/profile.html" class="atharvayur-nav__link">Profile</a></li>
     </ul>
   </nav>
-  <button class="vaidya-nav__toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+  <button class="atharvayur-nav__toggle" aria-label="Open menu" aria-expanded="false">☰</button>
 </header>
-<div class="vaidya-drawer__overlay" hidden></div>
-<aside class="vaidya-drawer" aria-hidden="true"><!-- mirror nav links --></aside>
+<div class="atharvayur-drawer__overlay" hidden></div>
+<aside class="atharvayur-drawer" aria-hidden="true"><!-- mirror nav links --></aside>
 ```
 
 ```js
 /* js/global.js */
 (function () {
-  const toggle = document.querySelector('.vaidya-nav__toggle');
-  const drawer = document.querySelector('.vaidya-drawer');
-  const overlay = document.querySelector('.vaidya-drawer__overlay');
+  const toggle = document.querySelector('.atharvayur-nav__toggle');
+  const drawer = document.querySelector('.atharvayur-drawer');
+  const overlay = document.querySelector('.atharvayur-drawer__overlay');
   if (!toggle || !drawer) return;
 
   function setOpen(open) {
@@ -556,10 +556,10 @@ body::after {
 ```
 
 ```html
-<section class="overview-mandala vaidya-section">
+<section class="overview-mandala atharvayur-section">
   <div class="overview-mandala__glow" aria-hidden="true"></div>
   <div class="overview-mandala__stage">
-    <div class="overview-mandala__embed-wrap vaidya-botanical-frame" data-entrance="iris-in" id="mandala-tilt">
+    <div class="overview-mandala__embed-wrap atharvayur-botanical-frame" data-entrance="iris-in" id="mandala-tilt">
       <div class="overview-mandala__embed">
         <!-- Spline / WebGL HTML embed -->
         <iframe title="Biological balance chart" src="<!-- Spline URL -->"></iframe>
@@ -1484,11 +1484,11 @@ document.querySelectorAll('.regimen-row').forEach((row) => {
   <button type="button" data-period="6mo">6 Months</button>
 </div>
 <div class="analytics-folio-spread">
-  <div class="analytics-folio vaidya-botanical-frame">
+  <div class="analytics-folio atharvayur-botanical-frame">
     <h2 class="analytics-folio__title">Check-in trends</h2>
     <canvas id="chart-line"></canvas>
   </div>
-  <div class="analytics-folio vaidya-botanical-frame">
+  <div class="analytics-folio atharvayur-botanical-frame">
     <h2 class="analytics-folio__title">vs biological baseline</h2>
     <canvas id="chart-bar"></canvas>
   </div>

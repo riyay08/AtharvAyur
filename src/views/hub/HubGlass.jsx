@@ -1,7 +1,7 @@
 /**
- * PranaFlow "refringent glass block" primitives.
+ * AtharvAyur "refringent glass block" primitives.
  *
- * Ported from the PranaFlow design. The original referenced four background
+ * Ported from the original design. The original referenced four background
  * PNGs in /public that don't ship with this repo; to keep the aesthetic intact
  * without broken images we render the same layered structure but back each
  * surface with a CSS gradient. Drop real PNGs into /public and swap the

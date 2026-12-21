@@ -82,7 +82,7 @@ _CONTRAINDICATION_SUBSTANCES: tuple[str, ...] = (
 
 EMERGENCY_MESSAGE = (
     "Your message may describe a medical emergency or crisis. "
-    "HolisticAI Health is not for emergencies and cannot diagnose or triage. "
+    "AtharvAyur is not for emergencies and cannot diagnose or triage. "
     "If you or someone else may be in danger, call your local emergency number "
     "(for example, 911 in the U.S.) or go to the nearest emergency department now. "
     "If you are thinking about harming yourself, contact a crisis line or emergency services immediately."
