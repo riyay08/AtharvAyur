@@ -115,6 +115,10 @@ export function HubConsult({ userId, latitude, longitude }) {
                 <Send className="w-4 h-4 text-[#EDEAE5]" />
               </button>
             </div>
+            <p className="mt-2 px-3 text-center text-[11px] leading-snug text-[var(--ivory)]/45">
+              AtharvAyur shares general wellness guidance and cannot diagnose medical conditions. For personal
+              medical advice, please consult a qualified clinician.
+            </p>
           </div>
         </Glass>
       </div>

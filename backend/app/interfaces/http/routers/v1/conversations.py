@@ -12,6 +12,7 @@ from app.application.use_cases.conversations import (
     GetConversationMessages,
     ListConversations,
 )
+from app.domain.services.reply_style import style_reply
 from app.infrastructure.background.summary_worker import run_janitor
 from app.interfaces.http.deps import (
     get_current_user_id,
@@ -73,7 +74,13 @@ async def get_conversation_messages(
         title=conversation.title,
         status=conversation.status.value,
         messages=[
-            ConversationMessageOut(id=m.id, role=m.role.value, text=m.message, timestamp=m.timestamp)
+            ConversationMessageOut(
+                id=m.id,
+                role=m.role.value,
+                # Chats saved before reply styling existed may hold Markdown / a boilerplate opener.
+                text=style_reply(m.message) if m.role.value == "assistant" else m.message,
+                timestamp=m.timestamp,
+            )
             for m in messages
         ],
     )

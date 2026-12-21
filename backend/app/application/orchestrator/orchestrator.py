@@ -40,6 +40,7 @@ from app.domain.services.context_blocks import (
     build_profile_blob_json,
 )
 from app.domain.services.outbound_guard import guard_reply
+from app.domain.services.reply_style import style_reply
 
 
 def _combine_context_blocks(context: ObservedContext) -> str:
@@ -146,8 +147,9 @@ class ChatOrchestrator:
         )
 
     def replan(self, context: ObservedContext, draft: GroundedReply) -> GroundedReply:
-        guarded = guard_reply(draft.reply_text)
-        if not guarded.rewritten:
+        styled = style_reply(draft.reply_text)
+        guarded = guard_reply(styled)
+        if styled == draft.reply_text and not guarded.rewritten:
             return draft
         return GroundedReply(
             reply_text=guarded.text,

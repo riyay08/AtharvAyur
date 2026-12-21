@@ -277,3 +277,21 @@ def test_replan_passes_through_when_nothing_to_rewrite() -> None:
     final = orch.replan(context, draft)
 
     assert final is draft
+
+
+def test_replan_strips_markdown_and_boilerplate_opener() -> None:
+    from app.application.ports.llm_gateway import GroundedReply
+    from app.application.ports.orchestrator import ObservedContext
+
+    orch = _make_orchestrator()
+    context = ObservedContext(
+        user_id=uuid.uuid4(), conversation_id=None, user_message="I feel bloated",
+        profile_blob_json="{}", recent_history_block="", semantic_history_block="",
+    )
+    draft = GroundedReply(
+        reply_text="While I cannot diagnose medical conditions, you could try **ginger tea** after meals."
+    )
+
+    final = orch.replan(context, draft)
+
+    assert final.reply_text == "You could try ginger tea after meals."
